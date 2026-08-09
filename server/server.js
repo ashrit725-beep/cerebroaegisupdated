@@ -1,0 +1,321 @@
+/* ═══════════════════════════════════════════════════════════════
+   CerebroAegis — server
+   · Serves the offline-first PWA
+   · Proxies OpenAI Whisper (speech transcription) and the Claude
+     API (bilingual clinical summaries) so API keys never reach
+     the browser. Both endpoints are optional: without keys the
+     app runs 100% on-device.
+   ═══════════════════════════════════════════════════════════════ */
+
+import express from 'express';
+import dotenv from 'dotenv';
+import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
+import http from 'node:http';
+import https from 'node:https';
+import { fileURLToPath } from 'node:url';
+import qrTerminal from 'qrcode-terminal';
+import { registerAuth } from './auth.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, '..');
+dotenv.config({ path: path.join(ROOT, '.env') });
+
+const PORT = Number(process.env.PORT) || 3000;
+const USE_HTTPS = process.argv.includes('--https') || /^(1|true|yes)$/i.test(process.env.HTTPS || '');
+
+/* first non-internal IPv4 → the "open this on your phone" address */
+function lanIp() {
+  for (const ifaces of Object.values(os.networkInterfaces())) {
+    for (const i of ifaces || []) {
+      if (i.family === 'IPv4' && !i.internal) return i.address;
+    }
+  }
+  return null;
+}
+const LAN_IP = lanIp();
+const PROTO = USE_HTTPS ? 'https' : 'http';
+const NETWORK_URL = LAN_IP ? `${PROTO}://${LAN_IP}:${PORT}` : null;
+const OPENAI_KEY = (process.env.OPENAI_API_KEY || '').trim();
+const ANTHROPIC_KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
+const CLAUDE_MODEL = (process.env.CLAUDE_MODEL || 'claude-haiku-4-5').trim();
+const WHISPER_MODEL = (process.env.OPENAI_TRANSCRIBE_MODEL || 'whisper-1').trim();
+
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1); /* correct req.secure + req.ip behind Render/Railway/Fly proxies */
+
+/* ── tiny in-memory rate limiter for /api/* (30 req/min/IP) ── */
+const hits = new Map();
+app.use('/api/', (req, res, next) => {
+  const now = Date.now();
+  const key = req.ip || 'unknown';
+  const list = (hits.get(key) || []).filter((t) => now - t < 60_000);
+  if (list.length >= 30) return res.status(429).json({ error: 'Too many requests — slow down.' });
+  list.push(now);
+  hits.set(key, list);
+  next();
+});
+
+app.use(express.json({ limit: '1mb' }));
+
+/* accounts + TIA diary cloud backup (optional feature; app works without) */
+registerAuth(app, ROOT);
+
+/* ── health / capability discovery (booleans only — never the keys) ── */
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    whisper: OPENAI_KEY.length > 0,
+    claude: ANTHROPIC_KEY.length > 0,
+    networkUrl: NETWORK_URL,
+    models: {
+      claude: ANTHROPIC_KEY ? CLAUDE_MODEL : null,
+      transcribe: OPENAI_KEY ? WHISPER_MODEL : null,
+    },
+  });
+});
+
+/* ═══ OpenAI Whisper — speech transcription ═══ */
+const AUDIO_EXT = {
+  'audio/webm': 'webm', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3',
+  'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav',
+};
+
+app.post(
+  '/api/transcribe',
+  express.raw({ type: ['audio/*', 'application/octet-stream'], limit: '25mb' }),
+  async (req, res) => {
+    if (!OPENAI_KEY) return res.status(503).json({ error: 'OpenAI key not configured on server.' });
+    if (!req.body || !req.body.length || req.body.length < 2000) {
+      return res.status(400).json({ error: 'Audio payload missing or too small.' });
+    }
+
+    const mime = (req.headers['content-type'] || 'audio/webm').split(';')[0];
+    const ext = AUDIO_EXT[mime] || 'webm';
+
+    const form = new FormData();
+    form.append('file', new Blob([req.body], { type: mime }), `speech.${ext}`);
+    form.append('model', WHISPER_MODEL);
+    form.append('response_format', 'verbose_json');
+    form.append('temperature', '0');
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 60_000);
+    try {
+      const r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${OPENAI_KEY}` },
+        body: form,
+        signal: ctrl.signal,
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const msg = data?.error?.message || `OpenAI error (${r.status})`;
+        return res.status(502).json({ error: msg });
+      }
+      res.json({
+        text: data.text || '',
+        duration: data.duration ?? null,
+        language: data.language ?? null,
+        segments: (data.segments || []).map((s) => ({
+          start: s.start, end: s.end, text: s.text,
+          avg_logprob: s.avg_logprob, no_speech_prob: s.no_speech_prob,
+        })),
+      });
+    } catch (e) {
+      const aborted = e && e.name === 'AbortError';
+      res.status(504).json({ error: aborted ? 'Transcription timed out.' : 'Could not reach OpenAI.' });
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+);
+
+/* ═══ Claude — shared caller ═══ */
+async function askClaude(system, userContent, maxTokens = 900) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 45_000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': ANTHROPIC_KEY,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: CLAUDE_MODEL,
+        max_tokens: maxTokens,
+        system,
+        messages: [{ role: 'user', content: userContent }],
+      }),
+      signal: ctrl.signal,
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = data?.error?.message || `Claude API error (${r.status})`;
+      const err = new Error(msg);
+      err.status = 502;
+      throw err;
+    }
+    return (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* Robust JSON extraction from a model reply */
+function extractJson(text) {
+  if (!text) return null;
+  const cleaned = text.replace(/```json/gi, '```').replace(/```/g, '');
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try { return JSON.parse(cleaned.slice(start, end + 1)); } catch { return null; }
+}
+
+/* ═══ Claude — screening interpretation (bilingual) ═══ */
+const INTERPRET_SYSTEM = `You are the clinical-communication engine inside CerebroAegis, a free stroke-screening app used by people with low health literacy, often in underserved communities. You receive raw F.A.S.T. screening data (face symmetry, arm drift, speech clarity) and must explain it in plain, calm, non-alarmist but action-oriented language at a 6th-grade reading level.
+
+Hard rules:
+- You are NOT a doctor and this is NOT a diagnosis. Never diagnose. Never tell the user they definitely had or did not have a stroke.
+- If risk level is "critical" or "urgent": the advice MUST lead with calling 911 (or local emergency services) immediately. Never soften this.
+- If risk level is "caution" or "clear": remind them a screening cannot rule out a stroke and to call 911 if any symptom appears, worsens, or returns.
+- Never suggest medications, home remedies, driving oneself to hospital, or "sleeping it off".
+- Be concise: headline ≤ 10 words; explanation ≤ 60 words; advice ≤ 45 words.
+
+Respond with ONLY valid JSON, no markdown, exactly this shape:
+{"en":{"headline":"...","explanation":"...","advice":"..."},"es":{"headline":"...","explanation":"...","advice":"..."}}
+The "es" object must be natural Latin-American Spanish, not a literal translation.`;
+
+app.post('/api/interpret', async (req, res) => {
+  if (!ANTHROPIC_KEY) return res.status(503).json({ error: 'Claude key not configured on server.' });
+  const { risk, results, detail, tlkw } = req.body || {};
+  if (!risk || !results) return res.status(400).json({ error: 'Missing screening payload.' });
+
+  try {
+    const text = await askClaude(
+      INTERPRET_SYSTEM,
+      JSON.stringify({ risk, results, detail: detail || null, timeLastKnownWell: tlkw || null }),
+      800,
+    );
+    const json = extractJson(text);
+    if (!json || !json.en || !json.es) return res.status(502).json({ error: 'Bad AI response shape.' });
+    res.json({ en: json.en, es: json.es });
+  } catch (e) {
+    res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });
+  }
+});
+
+/* ═══ Claude — TIA diary clinician narrative ═══ */
+const TIA_SYSTEM = `You are the clinical-documentation engine inside CerebroAegis, a free stroke/TIA screening app. You receive a patient-kept diary of transient neurological episodes and write a factual summary a busy clinician at a free community clinic can scan in 20 seconds.
+
+Hard rules:
+- Purely descriptive: frequencies, dates, laterality, durations, symptom clusters, and temporal trends (e.g., accelerating frequency). No diagnosis, no treatment recommendations, no medication suggestions.
+- You may note objectively when a pattern is generally considered high-priority (e.g., multiple episodes within 7 days, speech or motor involvement) using cautious language ("patterns often treated as urgent").
+- Write in third person. 90-130 words per language. No markdown.
+
+Respond with ONLY valid JSON, exactly:
+{"narrative_en":"...","narrative_es":"...","patterns":["...","..."]}
+"patterns" = up to 4 short factual pattern strings in English.`;
+
+app.post('/api/tia-report', async (req, res) => {
+  if (!ANTHROPIC_KEY) return res.status(503).json({ error: 'Claude key not configured on server.' });
+  const { entries, profile, lang } = req.body || {};
+  if (!Array.isArray(entries) || !entries.length) {
+    return res.status(400).json({ error: 'No diary entries provided.' });
+  }
+
+  try {
+    const text = await askClaude(
+      TIA_SYSTEM,
+      JSON.stringify({ profile: profile || null, preferredLang: lang || 'en', episodes: entries.slice(0, 100) }),
+      1000,
+    );
+    const json = extractJson(text);
+    if (!json || !json.narrative_en) return res.status(502).json({ error: 'Bad AI response shape.' });
+    res.json({
+      narrative_en: json.narrative_en,
+      narrative_es: json.narrative_es || json.narrative_en,
+      patterns: Array.isArray(json.patterns) ? json.patterns.slice(0, 4) : [],
+    });
+  } catch (e) {
+    res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });
+  }
+});
+
+/* ── static site: marketing landing at /, PWA app at /app, auth at /auth ── */
+const PUB = path.join(ROOT, 'public');
+app.get('/', (_req, res) => res.sendFile(path.join(PUB, 'landing.html')));
+app.get(['/app', '/app/'], (_req, res) => res.sendFile(path.join(PUB, 'index.html')));
+app.get(['/auth', '/auth/'], (_req, res) => res.sendFile(path.join(PUB, 'auth.html')));
+
+app.use(express.static(PUB, {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('sw.js') || filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (filePath.includes(`${path.sep}vendor${path.sep}`) || filePath.includes(`${path.sep}assets${path.sep}`)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+    }
+  },
+}));
+app.get('*', (_req, res) => res.sendFile(path.join(PUB, 'landing.html')));
+
+/* ── HTTPS (optional): `npm run start:https` generates a local certificate so
+   cameras, microphones, and motion sensors work on PHONES over your Wi-Fi.
+   (Browsers only unlock those APIs on https or localhost.) ── */
+async function makeServer() {
+  if (!USE_HTTPS) return http.createServer(app);
+  const CERT_FILE = path.join(ROOT, 'data', 'dev-cert.json');
+  let pems = null;
+  try {
+    pems = JSON.parse(fs.readFileSync(CERT_FILE, 'utf8'));
+  } catch { /* generate below */ }
+  if (!pems || !pems.cert || !pems.private) {
+    const { default: selfsigned } = await import('selfsigned');
+    const altNames = [
+      { type: 2, value: 'localhost' },
+      { type: 7, ip: '127.0.0.1' },
+      ...(LAN_IP ? [{ type: 7, ip: LAN_IP }] : []),
+    ];
+    /* selfsigned v5 returns a Promise */
+    pems = await selfsigned.generate(
+      [{ name: 'commonName', value: LAN_IP || 'localhost' }],
+      { days: 825, keySize: 2048, extensions: [{ name: 'subjectAltName', altNames }] },
+    );
+    fs.mkdirSync(path.dirname(CERT_FILE), { recursive: true });
+    fs.writeFileSync(CERT_FILE, JSON.stringify(pems), { mode: 0o600 });
+  }
+  return https.createServer({ key: pems.private, cert: pems.cert }, app);
+}
+
+const server = await makeServer();
+server.listen(PORT, '0.0.0.0', () => {
+  /* eslint-disable no-console */
+  const local = `${PROTO}://localhost:${PORT}`;
+  const pad = (s) => `│  ${s}`.padEnd(59) + '│';
+  console.log('┌──────────────────────────────────────────────────────────┐');
+  console.log(pad('CerebroAegis is running'));
+  console.log(pad(''));
+  console.log(pad(`Local:    ${local}`));
+  console.log(pad(NETWORK_URL ? `Network:  ${NETWORK_URL}` : 'Network:  (no LAN address found)'));
+  console.log(pad(''));
+  console.log(pad(`Whisper (OpenAI):  ${OPENAI_KEY ? '✓ ' + WHISPER_MODEL : '✗ no key yet'}`));
+  console.log(pad(`Claude:            ${ANTHROPIC_KEY ? '✓ ' + CLAUDE_MODEL : '✗ no key yet'}`));
+  console.log(pad(`Accounts + backup: ✓ enabled`));
+  console.log('└──────────────────────────────────────────────────────────┘');
+  if (NETWORK_URL) {
+    console.log('\n  Scan to open on your phone (same Wi-Fi):\n');
+    qrTerminal.generate(NETWORK_URL, { small: true }, (q) =>
+      console.log(q.split('\n').map((l) => '   ' + l).join('\n')));
+    if (!USE_HTTPS) {
+      console.log('  Tip: the camera, microphone, and motion sensors need HTTPS on');
+      console.log('  phones — run `npm run start:https` to test those over Wi-Fi.\n');
+    } else {
+      console.log('  Your phone will warn about the self-signed certificate once —');
+      console.log('  tap Advanced → Continue. (Deployed sites get real HTTPS.)\n');
+    }
+  }
+});

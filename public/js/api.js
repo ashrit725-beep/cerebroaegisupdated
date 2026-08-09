@@ -1,0 +1,134 @@
+/* CerebroAegis — client for the CerebroAegis server AI endpoints.
+   All endpoints degrade gracefully: if the server or keys are missing,
+   callers fall back to fully on-device analysis. */
+
+const TIMEOUTS = { health: 5000, transcribe: 45000, summary: 40000 };
+
+let capabilities = { online: false, whisper: false, claude: false };
+let networkUrl = null;
+let listeners = new Set();
+
+/* LAN address the server detected (e.g. http://192.168.1.20:3000) — lets the
+   desktop UI show a "scan to open on your phone" QR code */
+export function getNetworkUrl() { return networkUrl; }
+
+export function onCapabilityChange(fn) { listeners.add(fn); fn(capabilities); }
+function emit() { listeners.forEach((fn) => fn(capabilities)); }
+
+async function fetchT(url, opts = {}, ms = 15000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } finally { clearTimeout(timer); }
+}
+
+export function getCapabilities() { return capabilities; }
+
+export async function refreshHealth() {
+  try {
+    const res = await fetchT('/api/health', {}, TIMEOUTS.health);
+    if (!res.ok) throw new Error('bad status');
+    const data = await res.json();
+    capabilities = { online: true, whisper: !!data.whisper, claude: !!data.claude };
+    networkUrl = data.networkUrl || null;
+  } catch {
+    capabilities = { online: false, whisper: false, claude: false };
+  }
+  emit();
+  return capabilities;
+}
+
+/* Wire browser online/offline events */
+export function watchConnectivity() {
+  window.addEventListener('online', refreshHealth);
+  window.addEventListener('offline', refreshHealth);
+  refreshHealth();
+}
+
+/* ── Whisper transcription (OpenAI, proxied server-side) ── */
+export async function transcribe(blob, mimeType) {
+  const res = await fetchT('/api/transcribe', {
+    method: 'POST',
+    headers: { 'Content-Type': mimeType || 'application/octet-stream' },
+    body: blob,
+  }, TIMEOUTS.transcribe);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `transcribe failed (${res.status})`);
+  }
+  return res.json(); // { text, duration, language, segments:[{start,end,text,avg_logprob,no_speech_prob}] }
+}
+
+/* ── Claude: interpret screening results (bilingual) ── */
+export async function interpretScreening(payload) {
+  const res = await fetchT('/api/interpret', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }, TIMEOUTS.summary);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `interpret failed (${res.status})`);
+  }
+  return res.json(); // { en:{headline,explanation,advice}, es:{...} }
+}
+
+/* ── Accounts & diary cloud backup (optional) ── */
+let currentUser = null;
+export function getUser() { return currentUser; }
+
+export async function authMe() {
+  try {
+    const res = await fetchT('/api/auth/me', { credentials: 'same-origin' }, 6000);
+    if (!res.ok) { currentUser = null; return null; }
+    const data = await res.json();
+    currentUser = data.user || null;
+    return currentUser;
+  } catch { currentUser = null; return null; }
+}
+
+export async function authLogout() {
+  try {
+    await fetchT('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }, 6000);
+  } finally { currentUser = null; }
+}
+
+export async function diaryPull() {
+  const res = await fetchT('/api/diary', { credentials: 'same-origin' }, 10000);
+  if (!res.ok) throw new Error('pull failed');
+  return (await res.json()).entries || [];
+}
+
+export async function diaryPush(entries) {
+  const res = await fetchT('/api/diary', {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ entries }),
+  }, 12000);
+  if (!res.ok) throw new Error('push failed');
+  return res.json();
+}
+
+/* fire-and-forget backup used after diary edits */
+export function diaryPushSilent(entries) {
+  if (!currentUser) return;
+  diaryPush(entries).then(() => {
+    try { localStorage.setItem('ca.lastSync.v1', String(Date.now())); } catch { /* ignore */ }
+  }).catch(() => { /* offline — will sync next time */ });
+}
+
+/* ── Claude: TIA diary narrative for clinician PDF ── */
+export async function tiaReport(payload) {
+  const res = await fetchT('/api/tia-report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }, TIMEOUTS.summary);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `tia-report failed (${res.status})`);
+  }
+  return res.json(); // { narrative_en, narrative_es, patterns:[] }
+}

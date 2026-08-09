@@ -1,0 +1,38 @@
+{
+  "name": "cerebroaegis",
+  "version": "1.0.0",
+  "description": "Free nonprofit stroke & TIA screening web app (F.A.S.T. protocol) for underserved communities. On-device screening, offline-first, with optional Claude + OpenAI powered clinical summaries.",
+  "type": "module",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "start:https": "node server/server.js --https",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "stroke",
+    "TIA",
+    "FAST",
+    "health",
+    "screening",
+    "public-health",
+    "nonprofit",
+    "pwa",
+    "offline-first"
+  ],
+  "authors": [
+    "Ashrit Talluri",
+    "Aditya Mirchandani"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "qrcode-terminal": "^0.12.0",
+    "selfsigned": "^5.5.0"
+  }
+}
