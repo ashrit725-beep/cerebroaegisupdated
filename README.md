@@ -55,6 +55,11 @@ get real HTTPS automatically, so this is only for local phone testing.
 | `ANTHROPIC_API_KEY` | Claude bilingual clinical summaries (screening interpretation + TIA-report narrative) | console.anthropic.com |
 | `OPENAI_API_KEY` | Whisper transcription for the speech-slur diagnostic | platform.openai.com |
 
+After adding keys, prove they actually work with one visit to
+`http://localhost:3000/api/health?probe=1` (or the same path on your live
+domain) — it makes one tiny call to each provider and reports
+`claudeLive` / `whisperLive` with the exact error if something's wrong.
+
 **Keys are optional.** With no keys (or no internet) every core feature still
 works — screening runs 100% on-device and speech falls back to real on-device
 acoustic analysis (syllable rate, pause structure, voiced ratio). When keys are

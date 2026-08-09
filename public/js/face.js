@@ -47,7 +47,9 @@ let visionModule = null;
 async function resolveModelUrl() {
   try {
     const head = await fetch(MODEL_LOCAL, { method: 'HEAD' });
-    if (head.ok) return MODEL_LOCAL;
+    const type = (head.headers.get('content-type') || '').toLowerCase();
+    /* the SPA catch-all answers 200/HTML for missing files — only trust a real binary */
+    if (head.ok && !type.includes('text/html')) return MODEL_LOCAL;
   } catch { /* not bundled */ }
   return MODEL_CDN;
 }

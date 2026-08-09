@@ -64,8 +64,9 @@ app.use(express.json({ limit: '1mb' }));
 registerAuth(app, ROOT);
 
 /* ── health / capability discovery (booleans only — never the keys) ── */
-app.get('/api/health', (_req, res) => {
-  res.json({
+let probeCache = { at: 0, result: null };
+app.get('/api/health', async (req, res) => {
+  const base = {
     ok: true,
     whisper: OPENAI_KEY.length > 0,
     claude: ANTHROPIC_KEY.length > 0,
@@ -74,7 +75,34 @@ app.get('/api/health', (_req, res) => {
       claude: ANTHROPIC_KEY ? CLAUDE_MODEL : null,
       transcribe: OPENAI_KEY ? WHISPER_MODEL : null,
     },
-  });
+  };
+  /* /api/health?probe=1 → makes one tiny live call to each provider to prove the
+     keys actually work (cached 5 min). Visit it once after setup or deploy. */
+  if (req.query.probe !== '1') return res.json(base);
+  if (Date.now() - probeCache.at < 300_000 && probeCache.result) {
+    return res.json({ ...base, ...probeCache.result, probedAt: new Date(probeCache.at).toISOString(), cached: true });
+  }
+  const probe = { claudeLive: false, whisperLive: false, claudeError: null, whisperError: null };
+  if (ANTHROPIC_KEY) {
+    try {
+      const txt = await askClaude('Reply with exactly: ok', 'ping', 8);
+      probe.claudeLive = typeof txt === 'string' && txt.length > 0;
+    } catch (e) { probe.claudeError = String(e.message || e).slice(0, 200); }
+  }
+  if (OPENAI_KEY) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10_000);
+      const r = await fetch('https://api.openai.com/v1/models/' + encodeURIComponent(WHISPER_MODEL), {
+        headers: { Authorization: `Bearer ${OPENAI_KEY}` }, signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      probe.whisperLive = r.ok;
+      if (!r.ok) probe.whisperError = `OpenAI responded ${r.status}`;
+    } catch (e) { probe.whisperError = String(e.message || e).slice(0, 200); }
+  }
+  probeCache = { at: Date.now(), result: probe };
+  res.json({ ...base, ...probe, probedAt: new Date(probeCache.at).toISOString(), cached: false });
 });
 
 /* ═══ OpenAI Whisper — speech transcription ═══ */
@@ -357,7 +385,12 @@ app.use(express.static(PUB, {
     }
   },
 }));
-app.get('*', (_req, res) => res.sendFile(path.join(PUB, 'landing.html')));
+app.get('*', (req, res) => {
+  /* requests for files (anything with an extension) that static didn't find are
+     real 404s — serving HTML here poisons model/asset existence checks */
+  if (/\.[a-z0-9]{2,8}$/i.test(req.path)) return res.status(404).type('text/plain').send('Not found');
+  res.sendFile(path.join(PUB, 'landing.html'));
+});
 
 /* ── HTTPS (optional): `npm run start:https` generates a local certificate so
    cameras, microphones, and motion sensors work on PHONES over your Wi-Fi.

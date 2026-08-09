@@ -2,7 +2,7 @@
    The entire app shell + on-device ML runtime is precached, so the
    core screener runs with no internet, cellular data, or Wi-Fi. */
 
-const VERSION = 'ca-v1.7.0';
+const VERSION = 'ca-v1.7.1';
 const SHELL = `${VERSION}-shell`;
 const MODELS = `${VERSION}-models`;
 
