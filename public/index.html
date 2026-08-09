@@ -23,10 +23,9 @@
       <stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#818CF8"/>
     </linearGradient>
     <symbol id="i-logo" viewBox="0 0 24 24">
-      <path d="M12 2 20 5.4 V11 c0 5.3-3.3 9.2-8 11-4.7-1.8-8-5.7-8-11 V5.4 Z"
-        fill="none" stroke="url(#lg)" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M6.8 12 h2 l1.3-2.8 1.9 5.6 1.5-2.8 h3.7" fill="none" stroke="url(#lg)"
-        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 1.7 20.3 5.2 V11 c0 5.5-3.4 9.6-8.3 11.3 C7.1 20.6 3.7 16.5 3.7 11 V5.2 Z" fill="url(#lg)"/>
+      <path d="M8.1 6.4 C6.8 7 6.2 8.4 6.9 9.6 M15.9 6.4 c1.3.6 1.9 2 1.2 3.2 M12 4.6 v2.2 M9.3 5 c-.5.9-.4 1.9.2 2.7 M14.7 5 c.5.9.4 1.9-.2 2.7" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M6.1 13 h2.7 l1.5-3.3 2.3 6.6 1.7-3.3 h3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5.5 9v10.5h13V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h3.5l2-4.5 3 9 2-4.5H21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -97,17 +96,13 @@
     </button>
   </header>
 
-  <div class="chips-row">
-    <span id="chipAI" class="chip off"><span class="dot"></span><span data-i18n="chip.ai.off">AI offline</span></span>
-    <span id="chipOffline" class="chip"><span class="dot"></span><span data-i18n="chip.offline.no">Preparing offline mode…</span></span>
-  </div>
-
   <main>
 
     <!-- ═══ HOME ═══ -->
     <section class="view" id="view-home">
       <div class="hero">
         <svg class="pulse-line" viewBox="0 0 120 26"><path d="M0 14 h22 l6-9 8 17 6-11 5 5 h18 l5-8 7 13 5-7 h38"/></svg>
+        <p class="greet" id="greetLine"></p>
         <h1 data-i18n="home.title">Every minute, 1.9 million neurons.</h1>
         <p data-i18n="home.sub">Free 2-minute stroke screening built for every community. No account. Works offline.</p>
       </div>
@@ -122,11 +117,28 @@
         <span data-i18n="home.emergency">Symptoms now — Emergency</span>
       </button>
 
+      <div class="chips-row">
+        <span id="chipOffline" class="chip"><span class="dot"></span><span data-i18n="chip.offline.no">Preparing offline mode…</span></span>
+        <span id="chipAI" class="chip off"><span class="dot"></span><span data-i18n="chip.ai.off">AI offline</span></span>
+      </div>
+
+      <div class="card ready-card" id="readyCard">
+        <div class="ready-ring" id="readyRing"><b id="readyPct">0%</b></div>
+        <div class="ready-txt">
+          <h3 data-i18n="ready.t">Family readiness</h3>
+          <p class="next" id="readyNext"></p>
+          <button class="btn-ghost" id="btnPracticeReminder" style="min-height:44px;padding:6px 0;color:var(--brand);font-weight:800;font-size:.88rem;text-align:left" data-i18n="ready.remind">Monthly practice reminder</button>
+        </div>
+      </div>
+
       <div class="feat-grid">
-        <button class="feat card-press" id="featDiary">
+        <button class="feat span2 card-press" id="featDiary">
+          <span class="live-badge" id="badgeDiary" hidden></span>
           <span class="ic rose"><svg><use href="#i-pulse"/></svg></span>
-          <b data-i18n="home.f.diary">TIA Diary</b>
-          <span data-i18n="home.f.diary.s">Log warning episodes & export a clinician PDF</span>
+          <span class="ftxt">
+            <b data-i18n="home.f.diary">TIA Diary</b>
+            <span data-i18n="home.f.diary.s">Log warning episodes & export a clinician PDF</span>
+          </span>
         </button>
         <button class="feat card-press" id="featLearn">
           <span class="ic teal"><svg><use href="#i-book"/></svg></span>
@@ -139,10 +151,20 @@
           <span data-i18n="home.f.offline.s">Screening runs fully on your device</span>
         </button>
         <button class="feat card-press" id="featSettings">
+          <span class="live-badge" id="badgeContacts" hidden></span>
           <span class="ic amber"><svg><use href="#i-phone"/></svg></span>
           <b data-i18n="home.f.contacts">Emergency Contacts</b>
           <span data-i18n="home.f.contacts.s">One tap alerts family with your GPS location</span>
         </button>
+      </div>
+
+      <div class="card" id="installCard" hidden>
+        <div class="row">
+          <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-logo"/></svg></span>
+          <div class="grow"><h3 data-i18n="inst.t">Get it on your phone</h3><p class="muted small" data-i18n="inst.s">Install CerebroAegis — it opens instantly, works offline, full screen.</p></div>
+        </div>
+        <button class="btn btn-primary mt16" id="btnInstall" hidden><svg><use href="#i-arrow"/></svg><span data-i18n="inst.btn">Install app</span></button>
+        <p class="muted small mt8" id="iosInstallHint" hidden data-i18n="inst.ios">On iPhone: tap Share, then "Add to Home Screen."</p>
       </div>
 
       <div class="disclaimer-strip">
@@ -176,6 +198,17 @@
 
       <!-- Stage: intro / time last known well -->
       <div id="st-intro">
+        <div class="card">
+          <h3 data-i18n="scr.who.q">Who is being checked?</h3>
+          <div class="seg mt16" id="whoSeg">
+            <button class="sel" data-who="self" data-i18n="scr.who.self">Myself</button>
+            <button data-who="other" data-i18n="scr.who.other">Someone else</button>
+          </div>
+          <div class="row mt16">
+            <label class="f-label mt0 grow" for="swPractice" data-i18n="scr.practice" style="margin-bottom:0">Practice drill — results won't be saved</label>
+            <label class="switch"><input type="checkbox" id="swPractice"><span class="trk"></span></label>
+          </div>
+        </div>
         <div class="card">
           <div class="row">
             <span class="ic" style="width:46px;height:46px;border-radius:14px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-clock"/></svg></span>
@@ -243,6 +276,7 @@
           <h3 id="armTitle" data-i18n="arm.intro.title">Arm drift test</h3>
           <p class="muted small mt8" id="armInstr" data-i18n="arm.intro.body">Place the phone flat on your open palm. Stretch that arm straight out in front of you, close your eyes, and hold for 10 seconds. Voice cues will guide you.</p>
           <div class="mt16" id="armSensorVal" style="font-size:2.2rem;font-weight:800;letter-spacing:-.03em" hidden>0.0°</div>
+          <div class="arm-count" id="armCountdown" hidden>10s</div>
         </div>
 
         <button class="btn btn-primary mt16" id="btnArmStart"><svg><use href="#i-arm"/></svg><span id="btnArmStartLabel" data-i18n="arm.start.left">Test LEFT arm</span></button>
@@ -269,6 +303,12 @@
           <p id="spPhrase" class="mt8">The sky is blue in Boston.</p>
         </div>
         <canvas id="spWave" class="wave mt16" height="96"></canvas>
+        <div class="row mt8" id="spPlaybackRow" hidden>
+          <audio id="spPlayer" controls style="flex:1;min-width:0;height:44px"></audio>
+          <button class="btn btn-secondary" id="btnSpRetry" style="margin-top:0;min-height:52px;width:auto;padding:0 16px;flex:none">
+            <svg><use href="#i-refresh"/></svg><span data-i18n="sp.retry">Record again</span>
+          </button>
+        </div>
         <button class="btn btn-primary mt16" id="btnSpRecord"><svg><use href="#i-mic"/></svg><span data-i18n="sp.record">Hold phone close & record</span></button>
         <button class="btn btn-ghost" id="btnSpSkip" data-i18n="sp.skip">Can't record? Answer by listening</button>
 
@@ -294,9 +334,15 @@
       <!-- Stage: RESULTS -->
       <div id="st-results" hidden>
         <div class="verdict" id="verdictCard">
+          <div class="practice-tag" id="practiceTag" hidden data-i18n="res.practice">PRACTICE DRILL</div>
           <svg class="big-ic"><use id="verdictIcon" href="#i-shield-ok"/></svg>
           <h2 id="verdictTitle">—</h2>
           <p id="verdictSub">—</p>
+        </div>
+
+        <div class="card" id="nextSteps" hidden>
+          <h3 data-i18n="res.next.t">Do these now, in order</h3>
+          <div id="nextList" class="mt8"></div>
         </div>
 
         <div class="card" id="resultLines"></div>
@@ -309,6 +355,9 @@
         <button class="btn btn-danger cta-screen btn-911" id="btnResultsEmergency" hidden>
           <svg><use href="#i-phone"/></svg><span data-i18n="res.goEmergency">Open Emergency Actions</span>
         </button>
+        <button class="btn btn-secondary mt16" id="btnResultsPdf"><svg><use href="#i-pdf"/></svg><span data-i18n="res.pdf">Download results PDF</span></button>
+        <a class="btn btn-secondary" id="btnResultsSms" href="#" hidden><svg><use href="#i-sms"/></svg><span data-i18n="res.sms">Text the result to family</span></a>
+        <button class="btn btn-secondary" id="btnResultsCal" hidden><svg><use href="#i-clock"/></svg><span data-i18n="res.cal">Add "see a doctor" reminder</span></button>
         <button class="btn btn-secondary mt16" id="btnResultsRedo"><svg><use href="#i-refresh"/></svg><span data-i18n="res.redo">Redo screening</span></button>
         <button class="btn btn-ghost" id="btnResultsHome" data-i18n="res.home">Back to home</button>
         <div class="disclaimer-strip">
@@ -326,7 +375,7 @@
       <div class="stat-row">
         <div class="stat"><b id="statTotal">0</b><span data-i18n="diary.stat.total">Total</span></div>
         <div class="stat"><b id="stat30">0</b><span data-i18n="diary.stat.30">Last 30 days</span></div>
-        <div class="stat"><b id="statCommon">—</b><span data-i18n="diary.stat.common">Most frequent</span></div>
+        <div class="stat txt"><b id="statCommon">—</b><span data-i18n="diary.stat.common">Most frequent</span></div>
       </div>
 
       <div class="red-flag" id="diaryRedFlag" hidden>
@@ -338,11 +387,22 @@
       <button class="btn btn-primary mt16" id="btnAddEntry"><svg><use href="#i-plus"/></svg><span data-i18n="diary.add">Log an episode</span></button>
       <button class="btn btn-secondary" id="btnExportPdf"><svg><use href="#i-pdf"/></svg><span data-i18n="diary.export">Export clinician PDF</span></button>
 
+      <div class="card" id="trendCard" hidden>
+        <h3 data-i18n="diary.trend">Episodes · last 8 weeks</h3>
+        <div id="trendHost" class="mt16"></div>
+      </div>
+
       <div class="card" id="diaryList">
         <div class="empty" id="diaryEmpty">
           <svg><use href="#i-pulse"/></svg>
           <p data-i18n="diary.empty">No episodes logged yet.<br>Tap “Log an episode” after any brief numbness, vision loss, confusion, or speech trouble.</p>
         </div>
+      </div>
+
+      <div class="card" id="histCard">
+        <h3 data-i18n="hist.title">Screening history</h3>
+        <div id="histList" class="mt8"></div>
+        <p class="muted small mt8" id="histEmpty" data-i18n="hist.empty">Completed screenings will appear here.</p>
       </div>
     </section>
 
@@ -350,6 +410,15 @@
     <section class="view" id="view-learn" hidden>
       <h2 data-i18n="learn.title">Know stroke. Act fast.</h2>
       <p class="muted small mt8" data-i18n="learn.sub">Strokes are treatable — but only if you move fast. Learn the signs below.</p>
+      <div class="card quiz-card" id="quizCard"></div>
+
+      <div class="card">
+        <div class="row">
+          <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-pdf"/></svg></span>
+          <div class="grow"><h3 data-i18n="fridge.t">The fridge card</h3><p class="muted small" data-i18n="fridge.s">A big-letter BE-FAST sheet with your family plan — print it, stick it on the fridge.</p></div>
+        </div>
+        <button class="btn btn-secondary mt16" id="btnFridge"><svg><use href="#i-pdf"/></svg><span data-i18n="fridge.btn">Download fridge card (PDF)</span></button>
+      </div>
       <div id="learnList"></div>
     </section>
 
@@ -373,6 +442,15 @@
           <div class="stxt"><b data-i18n="set.voice">Voice guidance</b><span data-i18n="set.voice.s">Spoken cues during tests</span></div>
           <label class="switch"><input type="checkbox" id="swVoice" checked><span class="trk"></span></label>
         </div>
+        <div class="set-row">
+          <span class="sic"><svg><use href="#i-clock"/></svg></span>
+          <div class="stxt"><b data-i18n="set.appearance">Appearance</b><span data-i18n="set.appearance.s">Light is easiest to read outdoors</span></div>
+        </div>
+        <div class="seg" id="segTheme" style="margin-top:4px">
+          <button data-theme="light" class="sel" data-i18n="theme.light">Light</button>
+          <button data-theme="auto" data-i18n="theme.auto">Auto</button>
+          <button data-theme="dark" data-i18n="theme.dark">Dark</button>
+        </div>
       </div>
 
       <div class="card">
@@ -381,6 +459,29 @@
         <input class="input" id="inpName" autocomplete="name" data-i18n-ph="set.name.ph" placeholder="e.g., Maria Lopez">
         <label class="f-label" for="inpYob" data-i18n="set.yob">Year of birth (optional)</label>
         <input class="input" id="inpYob" inputmode="numeric" maxlength="4" placeholder="1958">
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="risk.t">My stroke risk factors</h3>
+        <p class="muted small mt8" data-i18n="risk.s">These add context to your results, your PDFs, and the AI summaries. Tap all that apply.</p>
+        <div class="chip-select mt16" id="riskChips">
+          <button class="chip-opt" data-risk="age" data-i18n="risk.age">Age 60+</button>
+          <button class="chip-opt" data-risk="bp" data-i18n="risk.bp">High blood pressure</button>
+          <button class="chip-opt" data-risk="diabetes" data-i18n="risk.diabetes">Diabetes</button>
+          <button class="chip-opt" data-risk="prior" data-i18n="risk.prior">Prior stroke or TIA</button>
+          <button class="chip-opt" data-risk="smoke" data-i18n="risk.smoke">Smoker</button>
+          <button class="chip-opt" data-risk="afib" data-i18n="risk.afib">AFib / irregular heartbeat</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="set.medinfo">Medical info (shown on the ID card & PDF)</h3>
+        <label class="f-label" for="inpConditions" data-i18n="set.conditions">Conditions</label>
+        <input class="input" id="inpConditions" data-i18n-ph="set.conditions.ph" placeholder="e.g., AFib, high blood pressure, diabetes">
+        <label class="f-label" for="inpMeds" data-i18n="set.meds">Medications</label>
+        <input class="input" id="inpMeds" data-i18n-ph="set.meds.ph" placeholder="e.g., warfarin 5 mg daily">
+        <label class="f-label" for="inpAllergies" data-i18n="set.allergies">Allergies</label>
+        <input class="input" id="inpAllergies" data-i18n-ph="set.allergies.ph" placeholder="e.g., penicillin">
       </div>
 
       <div class="card">
@@ -397,8 +498,16 @@
       <div class="card" id="accountCard"></div>
 
       <div class="card">
+        <h3 data-i18n="set.data">Your data</h3>
+        <p class="muted small mt8" data-i18n="set.data.s">Everything lives on this device. Take it with you anytime.</p>
+        <button class="btn btn-secondary mt16" id="btnExportData"><svg><use href="#i-pdf"/></svg><span data-i18n="set.export">Download backup file</span></button>
+        <button class="btn btn-ghost" id="btnImportData" data-i18n="set.import">Restore from backup</button>
+        <input type="file" id="inpImportFile" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="card">
         <h3 data-i18n="set.about">About CerebroAegis</h3>
-        <p class="muted small mt8" data-i18n="set.about.s">Free forever, built by Ashrit Talluri & Aditya Mirchandani. Not a medical device — a bridge to real care. Questions: 770-649-3107.</p>
+        <p class="muted small mt8" data-i18n="set.about.s">Free forever, built by Ashrit Talluri, Aditya Mirchandani & Angad Singh. Not a medical device — a bridge to real care. Questions: 770-649-3107.</p>
         <p class="muted small mt8">v1.0.0</p>
       </div>
     </section>
@@ -416,6 +525,11 @@
         <svg><use href="#i-phone"/></svg><span data-i18n="em.call">CALL 911</span>
       </a>
 
+      <button class="btn btn-sms" id="btnAlarm" style="margin-top:14px">
+        <svg><use href="#i-alert"/></svg><span id="alarmLabel" data-i18n="em.alarm.on">Sound attention alarm</span>
+      </button>
+      <p class="center" style="font-size:.82rem;opacity:.75;margin-top:8px" data-i18n="em.alarm.s">Loud siren + flashing screen to attract help if you are alone</p>
+
       <div class="em-card">
         <b data-i18n="em.loc">Your location</b>
         <div class="coords" id="emCoords" data-i18n="em.loc.wait">Getting GPS fix…</div>
@@ -429,6 +543,10 @@
         <b data-i18n="em.tlkw">Last seen well</b>
         <div class="coords" id="emTlkwVal">—</div>
       </div>
+
+      <button class="btn btn-sms" id="btnMedId" style="margin-top:16px">
+        <svg><use href="#i-info"/></svg><span data-i18n="em.medid">Show Medical ID</span>
+      </button>
 
       <div id="emSmsButtons"></div>
 

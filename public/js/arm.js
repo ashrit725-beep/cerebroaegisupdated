@@ -45,6 +45,7 @@ export function createArmTest({ onArmDone, onAllDone }) {
   const startLabel = $('#btnArmStartLabel');
   const liveVal = $('#armSensorVal');
   const obsPanel = $('#armObserverPanel');
+  const countEl = $('#armCountdown');
 
   let currentArm = 'left';
   let samples = [];          // {t, beta, gamma}
@@ -114,8 +115,12 @@ export function createArmTest({ onArmDone, onAllDone }) {
       speak(VOICE[getLang()].armHold);
       liveVal.style.color = 'var(--brand)';
 
+      countEl.hidden = false;
+      countEl.textContent = remain + t('arm.secs');
       tickTimer = setInterval(() => {
         remain -= 1;
+        countEl.textContent = Math.max(0, remain) + t('arm.secs');
+        countEl.style.setProperty('--p', String(1 - remain / (CFG.holdMs / 1000)));
         if (remain > 0 && remain <= 3) vibrate(40);
       }, 1000);
 
@@ -134,6 +139,8 @@ export function createArmTest({ onArmDone, onAllDone }) {
     vibrate([70, 60, 70]);
     speak(VOICE[getLang()].armDone);
     liveVal.hidden = true;
+    countEl.hidden = true;
+    countEl.style.removeProperty('--p');
 
     const a = analyzeArm();
     results[currentArm] = a || { drift: null, pronation: null, n: 0 };
@@ -226,6 +233,7 @@ export function createArmTest({ onArmDone, onAllDone }) {
     instr.textContent = t('arm.intro.body');
     liveVal.hidden = true;
     liveVal.style.color = '';
+    countEl.hidden = true;
   }
 
   return { beginHold, observerAnswer, runObserverTimer, reset, stop: stopListening };

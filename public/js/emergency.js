@@ -91,6 +91,48 @@ export function renderSmsButtons(results, tlkwLabel) {
   }
 }
 
+/* ── attention alarm: loud siren sweep + screen strobe + vibration ──
+   For someone alone and weakening: attracts neighbors/passers-by. */
+let alarmCtx = null, alarmNodes = null, alarmVib = null;
+
+export function alarmActive() { return !!alarmNodes; }
+
+export function toggleAlarm() {
+  if (alarmNodes) { stopAlarm(); return false; }
+  try {
+    alarmCtx = alarmCtx || new (window.AudioContext || window.webkitAudioContext)();
+    alarmCtx.resume && alarmCtx.resume();
+    const osc = alarmCtx.createOscillator();
+    const gain = alarmCtx.createGain();
+    const lfo = alarmCtx.createOscillator();
+    const lfoGain = alarmCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 1050;      /* center pitch */
+    lfo.type = 'triangle';
+    lfo.frequency.value = 3.2;       /* sweep rate */
+    lfoGain.gain.value = 420;        /* sweep depth → 630–1470 Hz */
+    lfo.connect(lfoGain).connect(osc.frequency);
+    gain.gain.value = 0.6;
+    osc.connect(gain).connect(alarmCtx.destination);
+    osc.start(); lfo.start();
+    alarmNodes = { osc, lfo, gain };
+  } catch { alarmNodes = null; return false; }
+  document.getElementById('view-emergency').classList.add('strobing');
+  alarmVib = setInterval(() => { try { navigator.vibrate && navigator.vibrate([420, 140]); } catch {} }, 600);
+  return true;
+}
+
+export function stopAlarm() {
+  if (alarmNodes) {
+    try { alarmNodes.osc.stop(); alarmNodes.lfo.stop(); } catch { /* already stopped */ }
+    alarmNodes = null;
+  }
+  clearInterval(alarmVib); alarmVib = null;
+  try { navigator.vibrate && navigator.vibrate(0); } catch {}
+  const v = document.getElementById('view-emergency');
+  v && v.classList.remove('strobing');
+}
+
 export function wireEmergencyStatic() {
   $('#btnCopyCoords').addEventListener('click', async () => {
     const fix = lastFix;

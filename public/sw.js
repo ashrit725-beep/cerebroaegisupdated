@@ -2,7 +2,7 @@
    The entire app shell + on-device ML runtime is precached, so the
    core screener runs with no internet, cellular data, or Wi-Fi. */
 
-const VERSION = 'ca-v1.2.0';
+const VERSION = 'ca-v1.7.0';
 const SHELL = `${VERSION}-shell`;
 const MODELS = `${VERSION}-models`;
 
@@ -12,7 +12,9 @@ const PRECACHE = [
   'auth.html',
   'css/landing.css',
   'js/landing.js', 'js/auth.js',
-  'assets/app-shot.webp',
+  'assets/screen-results.webp',
+  'assets/screen-emergency.webp',
+  'assets/screen-diary.webp',
   'manifest.webmanifest',
   'css/styles.css',
   'js/app.js', 'js/i18n.js', 'js/store.js', 'js/ui.js', 'js/api.js',
@@ -30,6 +32,8 @@ const PRECACHE = [
   'vendor/fonts/manrope-latin-600-normal.woff2',
   'vendor/fonts/manrope-latin-700-normal.woff2',
   'vendor/fonts/manrope-latin-800-normal.woff2',
+  'vendor/fonts/fraunces-latin-500-italic.woff2',
+  'vendor/fonts/fraunces-latin-600-italic.woff2',
   'icons/favicon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

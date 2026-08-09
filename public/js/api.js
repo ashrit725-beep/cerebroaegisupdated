@@ -119,6 +119,17 @@ export function diaryPushSilent(entries) {
   }).catch(() => { /* offline — will sync next time */ });
 }
 
+/* ── Claude: spoken episode description → structured fields ── */
+export async function extractEpisode(text) {
+  const res = await fetchT('/api/extract-episode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  }, 30000);
+  if (!res.ok) throw new Error('extract failed');
+  return res.json();
+}
+
 /* ── Claude: TIA diary narrative for clinician PDF ── */
 export async function tiaReport(payload) {
   const res = await fetchT('/api/tia-report', {

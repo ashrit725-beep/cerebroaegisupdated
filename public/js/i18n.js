@@ -230,8 +230,8 @@ const STRINGS = {
   'set.contact.removed':['Contact removed', 'Contacto eliminado'],
   'set.contact.invalid':['Enter a name and a valid phone number', 'Ingrese un nombre y un teléfono válido'],
   'set.about':         ['About CerebroAegis', 'Acerca de CerebroAegis'],
-  'set.about.s':       ['Free forever, built by Ashrit Talluri & Aditya Mirchandani. Not a medical device — a bridge to real care. Questions: 770-649-3107.',
-                        'Gratis para siempre, creado por Ashrit Talluri y Aditya Mirchandani. No es un dispositivo médico — es un puente hacia la atención real. Preguntas: 770-649-3107.'],
+  'set.about.s':       ['Free forever, built by Ashrit Talluri, Aditya Mirchandani & Angad Singh. Not a medical device — a bridge to real care. Questions: 770-649-3107.',
+                        'Gratis para siempre, creado por Ashrit Talluri, Aditya Mirchandani y Angad Singh. No es un dispositivo médico — es un puente hacia la atención real. Preguntas: 770-649-3107.'],
   'set.saved':         ['Saved', 'Guardado'],
 
   /* emergency */
@@ -255,6 +255,48 @@ const STRINGS = {
   'em.sms.body':       ['EMERGENCY - possible stroke. F.A.S.T. screening: {results}. Last seen well: {tlkw}. My location: {loc} {map}. Sent by CerebroAegis.',
                         'EMERGENCIA - posible derrame cerebral. Evaluación F.A.S.T.: {results}. Última vez bien: {tlkw}. Mi ubicación: {loc} {map}. Enviado por CerebroAegis.'],
 
+  /* greeting */
+  'home.greet.m':      ['Good morning', 'Buenos días'],
+  'home.greet.a':      ['Good afternoon', 'Buenas tardes'],
+  'home.greet.e':      ['Good evening', 'Buenas noches'],
+
+  /* caregiver mode */
+  'scr.who.q':         ['Who is being checked?', '¿A quién se está evaluando?'],
+  'scr.who.self':      ['Myself', 'A mí'],
+  'scr.who.other':     ['Someone else', 'A otra persona'],
+  'scr.other.hint':    ['Caregiver mode: observer questions are opened for you on every test.',
+                        'Modo cuidador: las preguntas de observador se abren en cada prueba.'],
+
+  /* screening history */
+  'hist.title':        ['Screening history', 'Historial de evaluaciones'],
+  'hist.empty':        ['Completed screenings will appear here.', 'Las evaluaciones completadas aparecerán aquí.'],
+  'hist.lv.clear':     ['Clear', 'Sin señales'],
+  'hist.lv.caution':   ['Borderline', 'Dudoso'],
+  'hist.lv.urgent':    ['Urgent', 'Urgente'],
+  'hist.lv.critical':  ['Critical', 'Crítico'],
+
+  /* medical info + ID card */
+  'set.medinfo':       ['Medical info (shown on the ID card & PDF)', 'Información médica (para la tarjeta y el PDF)'],
+  'set.conditions':    ['Conditions', 'Condiciones'],
+  'set.conditions.ph': ['e.g., AFib, high blood pressure, diabetes', 'p. ej., fibrilación, presión alta, diabetes'],
+  'set.meds':          ['Medications', 'Medicamentos'],
+  'set.meds.ph':       ['e.g., warfarin 5 mg daily', 'p. ej., warfarina 5 mg diaria'],
+  'set.allergies':     ['Allergies', 'Alergias'],
+  'set.allergies.ph':  ['e.g., penicillin', 'p. ej., penicilina'],
+  'em.medid':          ['Show Medical ID', 'Mostrar identificación médica'],
+  'medid.title':       ['MEDICAL ID', 'IDENTIFICACIÓN MÉDICA'],
+  'medid.banner':      ['Possible stroke — call 911', 'Posible derrame — llame al 911'],
+  'medid.name':        ['Name', 'Nombre'],
+  'medid.yob':         ['Born', 'Nacimiento'],
+  'medid.cond':        ['Conditions', 'Condiciones'],
+  'medid.meds':        ['Medications', 'Medicamentos'],
+  'medid.allergy':     ['Allergies', 'Alergias'],
+  'medid.contacts':    ['Emergency contacts', 'Contactos de emergencia'],
+  'medid.close':       ['Close', 'Cerrar'],
+
+  /* diary trend */
+  'diary.trend':       ['Episodes · last 8 weeks', 'Episodios · últimas 8 semanas'],
+
   /* landing page */
   'ld.nav.features':   ['Features', 'Funciones'],
   'ld.nav.how':        ['How it works', 'Cómo funciona'],
@@ -265,8 +307,8 @@ const STRINGS = {
   'ld.h1.a':           ['Spot a stroke in ', 'Detecte un derrame en '],
   'ld.h1.b':           ['minutes', 'minutos'],
   'ld.h1.c':           [', not hours.', ', no en horas.'],
-  'ld.sub':            ['CerebroAegis turns any phone into a rapid F.A.S.T. stroke screener — face symmetry AI, motion-sensor arm tests, and speech analysis, with a one-touch 911 relay. Built for communities the healthcare system misses.',
-                        'CerebroAegis convierte cualquier teléfono en un evaluador rápido F.A.S.T. — IA de simetría facial, prueba de brazos con sensores y análisis del habla, con alerta al 911 de un toque. Hecho para las comunidades que el sistema de salud olvida.'],
+  'ld.sub':            ['Your camera reads face symmetry. Motion sensors catch arm drift. AI listens for slurred speech. And if danger shows up, 911 and your family are one tap away.',
+                        'Su cámara lee la simetría facial. Los sensores detectan la caída del brazo. La IA escucha el habla arrastrada. Y si aparece el peligro, el 911 y su familia están a un toque.'],
   'ld.cta.open':       ['Open the App', 'Abrir la App'],
   'ld.cta.signup':     ['Create free account', 'Crear cuenta gratis'],
   'ld.cta.note':       ['No account needed to screen · English & Español · No downloads',
@@ -276,7 +318,7 @@ const STRINGS = {
   'ld.stat3':          ['cost — free forever', 'costo — gratis para siempre'],
   'ld.stat4':          ['languages, built in', 'idiomas incluidos'],
   'ld.feat.k':         ['The screener', 'El evaluador'],
-  'ld.feat.t':         ['Hospital-inspired checks, phone-sized', 'Pruebas de nivel clínico, en su teléfono'],
+  'ld.feat.t':         ['Hospital-inspired checks, <em>phone-sized</em>', 'Pruebas de hospital, <em>en su bolsillo</em>'],
   'ld.feat.p':         ['The full F.A.S.T. protocol — Face, Arms, Speech, Time — reimagined with the sensors already in your pocket.',
                         'El protocolo F.A.S.T. completo — Cara, Brazos, Habla, Tiempo — con los sensores que ya tiene en el bolsillo.'],
   'ld.b1.t':           ['Face symmetry AI', 'IA de simetría facial'],
@@ -291,7 +333,7 @@ const STRINGS = {
   'ld.b4.t':           ['One-touch 911 relay', 'Alerta 911 de un toque'],
   'ld.b4.p':           ['Two positive markers auto-open the emergency screen: GPS coordinates, one-tap calling, and prefilled SMS to your family.',
                         'Dos marcadores positivos abren la pantalla de emergencia: coordenadas GPS, llamada de un toque y SMS listo para su familia.'],
-  'ld.b5.t':           ['Offline-first', 'Sin internet primero'],
+  'ld.b5.t':           ['Works with zero bars', 'Funciona sin señal'],
   'ld.b5.p':           ['The entire screener — AI models included — installs to your phone and runs in dead zones with no cell service.',
                         'Todo el evaluador — modelos de IA incluidos — se instala en su teléfono y funciona en zonas sin señal.'],
   'ld.b6.t':           ['TIA diary → clinician PDF', 'Diario de AIT → PDF para el médico'],
@@ -301,7 +343,7 @@ const STRINGS = {
   'ld.b7.p':           ['No tracking, no ads. Health data stays on your device unless you choose to back it up or share it.',
                         'Sin rastreo ni anuncios. Sus datos de salud se quedan en su dispositivo salvo que decida respaldarlos o compartirlos.'],
   'ld.how.k':          ['Two minutes', 'Dos minutos'],
-  'ld.how.t':          ['Three tests. One verdict.', 'Tres pruebas. Un veredicto.'],
+  'ld.how.t':          ['Three tests. <em>One verdict.</em>', 'Tres pruebas. <em>Un veredicto.</em>'],
   'ld.how.p':          ['Guided by voice, in your language, with tap targets built for every age.',
                         'Guiado por voz, en su idioma, con botones diseñados para todas las edades.'],
   'ld.s1.t':           ['Smile at the camera', 'Sonría a la cámara'],
@@ -318,10 +360,10 @@ const STRINGS = {
                         'No espere por ninguna app — llame al 911 primero. Luego CerebroAegis puede enviar su ubicación GPS y su perfil a su familia con un toque.'],
   'ld.band.cta':       ['Open emergency screener', 'Abrir evaluador de emergencia'],
   'ld.mi.k':           ['Our mission', 'Nuestra misión'],
-  'ld.mi.t':           ['Built by students. Free for everyone. Forever.', 'Creado por estudiantes. Gratis para todos. Para siempre.'],
+  'ld.mi.t':           ['Built by students. Free for everyone. <em>Forever.</em>', 'Creado por estudiantes. Gratis para todos. <em>Para siempre.</em>'],
   'ld.founder':        ['Co-founder', 'Cofundador'],
-  'ld.mission':        ['"Every minute a stroke goes untreated, 1.9 million neurons die. We built CerebroAegis so that a zip code — or a language, or a paycheck — never decides who survives one." — Ashrit & Aditya · 770-649-3107',
-                        '"Cada minuto que un derrame no se trata, mueren 1.9 millones de neuronas. Creamos CerebroAegis para que un código postal — o un idioma, o un salario — nunca decida quién sobrevive." — Ashrit y Aditya · 770-649-3107'],
+  'ld.mission':        ['"Every minute a stroke goes untreated, 1.9 million neurons die. We built CerebroAegis so that a zip code — or a language, or a paycheck — never decides who survives one." — Ashrit, Aditya & Angad · 770-649-3107',
+                        '"Cada minuto que un derrame no se trata, mueren 1.9 millones de neuronas. Creamos CerebroAegis para que un código postal — o un idioma, o un salario — nunca decida quién sobrevive." — Ashrit, Aditya y Angad · 770-649-3107'],
   'ld.foot.p':         ['A free nonprofit project, built with heart in Georgia. Not a medical device — a bridge to real care.',
                         'Un proyecto sin fines de lucro, hecho con el corazón en Georgia. No es un dispositivo médico — es un puente hacia la atención real.'],
   'ld.foot.em':        ['In an emergency, call 911 first', 'En una emergencia, llame primero al 911'],
@@ -331,10 +373,174 @@ const STRINGS = {
   'ld.foot.signin':    ['Sign in', 'Iniciar sesión'],
   'ld.foot.learn':     ['Learn stroke signs', 'Señales de derrame'],
   'ld.foot.contact':   ['Contact', 'Contacto'],
-  'ld.legal':          ['© 2026 CerebroAegis · Built by Ashrit Talluri & Aditya Mirchandani. CerebroAegis is a screening aid and does not provide medical diagnoses.',
-                        '© 2026 CerebroAegis · Creado por Ashrit Talluri y Aditya Mirchandani. CerebroAegis es una ayuda de detección y no ofrece diagnósticos médicos.'],
+  'ld.legal':          ['© 2026 CerebroAegis · Built by Ashrit Talluri, Aditya Mirchandani & Angad Singh. CerebroAegis is a screening aid and does not provide medical diagnoses.',
+                        '© 2026 CerebroAegis · Creado por Ashrit Talluri, Aditya Mirchandani y Angad Singh. CerebroAegis es una ayuda de detección y no ofrece diagnósticos médicos.'],
   'ld.qr.t':           ['Try it on your phone', 'Pruébelo en su teléfono'],
   'ld.qr.s':           ['Point your camera at the code', 'Apunte su cámara al código'],
+
+  /* face quality coaching */
+  'face.hint.dark':    ['Too dark — face a window or lamp', 'Muy oscuro — mire hacia una ventana o lámpara'],
+  'face.hint.close':   ['Come a little closer', 'Acérquese un poco más'],
+  'face.hint.far':     ['Move back a little', 'Aléjese un poco'],
+
+  /* arm countdown */
+  'arm.secs':          ['s', 's'],
+
+  /* speech playback */
+  'sp.listen':         ['Play it back', 'Escuchar la grabación'],
+  'sp.retry':          ['Record again', 'Grabar de nuevo'],
+
+  /* results next-steps checklist */
+  'res.next.t':        ['Do these now, in order', 'Haga esto ahora, en orden'],
+  'res.next.1':        ['Call 911 — say "possible stroke" and your address', 'Llame al 911 — diga "posible derrame" y su dirección'],
+  'res.next.2':        ['Unlock the front door for EMS', 'Abra la puerta para la ambulancia'],
+  'res.next.3':        ['Sit or lie down — no food, drink, or medicine', 'Siéntese o recuéstese — sin comida, bebida ni medicinas'],
+  'res.next.4':        ['Have the Medical ID ready to show', 'Tenga lista la identificación médica para mostrar'],
+
+  /* attention alarm */
+  'em.alarm.on':       ['Sound attention alarm', 'Activar alarma de atención'],
+  'em.alarm.off':      ['Stop alarm', 'Detener alarma'],
+  'em.alarm.s':        ['Loud siren + flashing screen to attract help if you are alone',
+                        'Sirena fuerte + pantalla intermitente para atraer ayuda si está solo'],
+
+  /* stroke quiz */
+  'quiz.title':        ['Can you spot a stroke?', '¿Puede reconocer un derrame?'],
+  'quiz.sub':          ['Three quick scenarios. Most people miss one.', 'Tres situaciones rápidas. La mayoría falla una.'],
+  'quiz.start':        ['Take the 1-minute quiz', 'Hacer la prueba de 1 minuto'],
+  'quiz.q1':           ['At lunch, your uncle\'s smile suddenly looks uneven and he drops his fork. He says he\'s "just tired." What do you do?',
+                        'En el almuerzo, la sonrisa de su tío de repente se ve torcida y se le cae el tenedor. Dice que "solo está cansado". ¿Qué hace?'],
+  'quiz.q1.a':         ['Let him nap and check on him later', 'Dejarlo dormir y revisarlo más tarde'],
+  'quiz.q1.b':         ['Call 911 right away', 'Llamar al 911 de inmediato'],
+  'quiz.q1.c':         ['Drive him to the doctor tomorrow', 'Llevarlo al médico mañana'],
+  'quiz.q1.why':       ['A sudden uneven smile + weakness are classic stroke signs. "Wait and see" is how strokes become fatal — call 911 immediately.',
+                        'Una sonrisa torcida repentina + debilidad son señales clásicas. "Esperar a ver" es como los derrames se vuelven fatales — llame al 911 de inmediato.'],
+  'quiz.q2':           ['Your neighbor\'s arm went numb for 10 minutes yesterday, then got completely better. She feels fine now. That was probably…',
+                        'A su vecina se le durmió el brazo por 10 minutos ayer, y luego se recuperó por completo. Se siente bien. Eso probablemente fue…'],
+  'quiz.q2.a':         ['Nothing — it passed, so it\'s fine', 'Nada — ya pasó, está bien'],
+  'quiz.q2.b':         ['A pinched nerve, probably', 'Un nervio pellizcado, seguramente'],
+  'quiz.q2.c':         ['A possible TIA — she needs a doctor urgently', 'Un posible AIT — necesita un médico urgente'],
+  'quiz.q2.why':       ['Symptoms that vanish are often a TIA — a warning stroke. About 1 in 5 people who have one get a full stroke within 90 days. Urgent care can prevent it.',
+                        'Los síntomas que desaparecen suelen ser un AIT — un derrame de advertencia. 1 de cada 5 personas sufre un derrame completo en 90 días. La atención urgente puede prevenirlo.'],
+  'quiz.q3':           ['Someone is slurring words. The hospital is 10 minutes away and your car is right there. Best move?',
+                        'Alguien arrastra las palabras. El hospital está a 10 minutos y su carro está ahí mismo. ¿Qué es mejor?'],
+  'quiz.q3.a':         ['Call 911 and wait for the ambulance', 'Llamar al 911 y esperar la ambulancia'],
+  'quiz.q3.b':         ['Drive them yourself — it\'s faster', 'Llevarlo usted mismo — es más rápido'],
+  'quiz.q3.c':         ['Have them drink water and rest first', 'Darle agua y que descanse primero'],
+  'quiz.q3.why':       ['Paramedics start treatment on the way and alert the stroke team before arrival — ambulance patients are treated much faster than walk-ins.',
+                        'Los paramédicos inician el tratamiento en el camino y avisan al equipo antes de llegar — quienes llegan en ambulancia reciben tratamiento mucho más rápido.'],
+  'quiz.right':        ['Right ✓', 'Correcto ✓'],
+  'quiz.wrong':        ['Not quite', 'No exactamente'],
+  'quiz.next':         ['Next question', 'Siguiente pregunta'],
+  'quiz.score':        ['You got {n} of 3', 'Acertó {n} de 3'],
+  'quiz.perfect':      ['You could save a life. Share what you know.', 'Usted podría salvar una vida. Comparta lo que sabe.'],
+  'quiz.retry':        ['Try again', 'Intentar de nuevo'],
+  'quiz.done':         ['Done', 'Listo'],
+
+  /* diary editing */
+  'diary.sh.edit':     ['Edit episode', 'Editar episodio'],
+  'diary.updated':     ['Episode updated', 'Episodio actualizado'],
+
+  /* install */
+  'inst.t':            ['Get it on your phone', 'Llévelo en su teléfono'],
+  'inst.s':            ['Install CerebroAegis — it opens instantly, works offline, full screen.',
+                        'Instale CerebroAegis — abre al instante, funciona sin internet, pantalla completa.'],
+  'inst.btn':          ['Install app', 'Instalar la app'],
+  'inst.ios':          ['On iPhone: tap Share, then "Add to Home Screen."', 'En iPhone: toque Compartir y luego "Agregar a inicio".'],
+
+  /* landing: screens strip + FAQ */
+  'ld.shots.k':        ['Real screens', 'Pantallas reales'],
+  'ld.shots.t':        ['See it in action', 'Véalo en acción'],
+  'ld.faq.k':          ['Questions', 'Preguntas'],
+  'ld.faq.t':          ['Fair questions, straight answers', 'Preguntas justas, respuestas claras'],
+  'ld.faq.q1':         ['Is this a medical device?', '¿Es un dispositivo médico?'],
+  'ld.faq.a1':         ['No. CerebroAegis is a screening aid — it helps you notice danger signs fast and act. It cannot diagnose or rule out a stroke, and it never replaces 911 or a clinician.',
+                        'No. CerebroAegis es una ayuda de detección — le ayuda a notar señales de peligro rápido y actuar. No puede diagnosticar ni descartar un derrame, y nunca reemplaza al 911 ni a un médico.'],
+  'ld.faq.q2':         ['Does it really work without internet?', '¿De verdad funciona sin internet?'],
+  'ld.faq.a2':         ['Yes. The full screener — including the on-device face model — installs to your phone and runs with zero bars. Online AI features simply switch on when a connection exists.',
+                        'Sí. El evaluador completo — incluido el modelo facial — se instala en su teléfono y funciona sin señal. Las funciones de IA en línea se activan solo cuando hay conexión.'],
+  'ld.faq.q3':         ['Where does my health data go?', '¿A dónde van mis datos de salud?'],
+  'ld.faq.a3':         ['Nowhere, unless you choose. Screenings and your TIA diary live on your device. An optional free account backs up only your diary. No ads, no tracking, no selling data — ever.',
+                        'A ningún lado, salvo que usted decida. Las evaluaciones y su diario viven en su dispositivo. Una cuenta gratuita opcional respalda solo su diario. Sin anuncios, sin rastreo, sin venta de datos — nunca.'],
+  'ld.faq.q4':         ['Who is this for?', '¿Para quién es?'],
+  'ld.faq.a4':         ['Anyone — but especially communities far from stroke centers: rural families, elderly people living alone, caregivers, and Spanish-speaking households. Big buttons, voice guidance, two languages.',
+                        'Para todos — pero especialmente comunidades lejos de centros de derrames: familias rurales, personas mayores que viven solas, cuidadores y hogares hispanohablantes. Botones grandes, guía por voz, dos idiomas.'],
+  'ld.faq.q5':         ['What does it cost?', '¿Cuánto cuesta?'],
+  'ld.faq.a5':         ['Nothing, forever. CerebroAegis is a nonprofit project by two students who believe your zip code shouldn\'t decide whether you survive a stroke.',
+                        'Nada, para siempre. CerebroAegis es un proyecto sin fines de lucro de dos estudiantes que creen que su código postal no debe decidir si sobrevive a un derrame.'],
+
+  /* readiness */
+  'ready.t':           ['Family readiness', 'Preparación familiar'],
+  'ready.s':           ['Ready before it matters — every step makes an emergency calmer.',
+                        'Prepárese antes de que importe — cada paso hace la emergencia más tranquila.'],
+  'ready.done':        ['Your family is ready. Keep practicing monthly.', 'Su familia está lista. Siga practicando cada mes.'],
+  'ready.next':        ['Next step:', 'Siguiente paso:'],
+  'ready.i.contact':   ['Add an emergency contact', 'Agregue un contacto de emergencia'],
+  'ready.i.medid':     ['Fill in your medical info', 'Complete su información médica'],
+  'ready.i.risk':      ['Set your name in the profile', 'Ponga su nombre en el perfil'],
+  'ready.i.screen':    ['Run your first screening', 'Haga su primera evaluación'],
+  'ready.i.practice':  ['Do a practice drill', 'Haga un simulacro de práctica'],
+  'ready.i.quiz':      ['Pass the stroke-signs quiz', 'Apruebe la prueba de señales'],
+  'ready.remind':      ['Monthly practice reminder', 'Recordatorio mensual de práctica'],
+  'ready.remind.done': ['Monthly reminder downloaded — open it to add to your calendar', 'Recordatorio mensual descargado — ábralo para agregarlo'],
+  'cal.practice.t':    ['CerebroAegis practice drill — 2 minutes with the family', 'Simulacro CerebroAegis — 2 minutos en familia'],
+  'cal.practice.d':    ['Run a practice screening together so everyone knows the app before a real emergency.',
+                        'Hagan un simulacro juntos para que todos conozcan la app antes de una emergencia real.'],
+
+  /* fridge card */
+  'fridge.t':          ['The fridge card', 'La tarjeta del refrigerador'],
+  'fridge.s':          ['A big-letter BE-FAST sheet with your family plan — print it, stick it on the fridge.',
+                        'Una hoja BE-FAST en letras grandes con su plan familiar — imprímala y péguela en el refrigerador.'],
+  'fridge.btn':        ['Download fridge card (PDF)', 'Descargar tarjeta (PDF)'],
+  'fridge.done':       ['Fridge card downloaded — print it big', 'Tarjeta descargada — imprímala en grande'],
+
+  /* voice logging */
+  'voice.btn':         ['Describe it out loud — AI fills the form', 'Descríbalo en voz alta — la IA llena el formulario'],
+  'voice.rec':         ['Listening… tap to finish', 'Escuchando… toque para terminar'],
+  'voice.working':     ['Understanding what you said…', 'Entendiendo lo que dijo…'],
+  'voice.done':        ['Form filled from your words — please check it', 'Formulario llenado con sus palabras — revíselo'],
+  'voice.fail':        ["Couldn't understand — please fill it by hand", 'No se entendió — llénelo a mano'],
+
+  /* results → care loop */
+  'res.pdf':           ['Download results PDF', 'Descargar PDF de resultados'],
+  'res.pdf.done':      ['Results PDF downloaded', 'PDF de resultados descargado'],
+  'res.sms':           ['Text the result to family', 'Enviar el resultado a la familia'],
+  'res.sms.body.clear':['{name} ran a CerebroAegis stroke screen: no F.A.S.T. signs right now ({summary}). Staying alert.',
+                        '{name} hizo una evaluación CerebroAegis: sin señales F.A.S.T. por ahora ({summary}). Seguimos atentos.'],
+  'res.sms.body.bad':  ['{name} ran a CerebroAegis stroke screen: CONCERNING result ({summary}). Please call or come now.',
+                        '{name} hizo una evaluación CerebroAegis: resultado PREOCUPANTE ({summary}). Llame o venga ahora.'],
+  'res.cal':           ['Add "see a doctor" reminder', 'Agregar recordatorio "ver al médico"'],
+  'res.cal.done':      ['Reminder file downloaded — open it to add to your calendar', 'Recordatorio descargado — ábralo para agregarlo a su calendario'],
+  'cal.title':         ['Doctor visit — recent stroke warning signs', 'Visita médica — señales recientes de derrame'],
+  'cal.desc':          ['CerebroAegis screening or TIA diary flagged warning signs. Bring the PDF report and Medical ID from the app. If symptoms return, call 911.',
+                        'CerebroAegis detectó señales de advertencia. Lleve el informe PDF y la identificación médica de la app. Si los síntomas regresan, llame al 911.'],
+
+  /* risk profile */
+  'risk.t':            ['My stroke risk factors', 'Mis factores de riesgo'],
+  'risk.s':            ['These add context to your results, your PDFs, and the AI summaries. Tap all that apply.',
+                        'Estos dan contexto a sus resultados, sus PDF y los resúmenes de IA. Marque los que apliquen.'],
+  'risk.age':          ['Age 60+', '60+ años'],
+  'risk.bp':           ['High blood pressure', 'Presión alta'],
+  'risk.diabetes':     ['Diabetes', 'Diabetes'],
+  'risk.prior':        ['Prior stroke or TIA', 'Derrame o AIT previo'],
+  'risk.smoke':        ['Smoker', 'Fumador(a)'],
+  'risk.afib':         ['AFib / irregular heartbeat', 'Fibrilación / latido irregular'],
+  'risk.none':         ['No risk factors selected', 'Sin factores seleccionados'],
+  'risk.n':            ['{n} risk factors on file', '{n} factores de riesgo registrados'],
+
+  /* landing reviews */
+  'ld.rev.k':          ['Voices', 'Voces'],
+  'ld.rev.t':          ['What people are <em>saying</em>', 'Lo que la gente <em>dice</em>'],
+  'ld.rev.empty':      ['CerebroAegis is brand new — be one of its first voices. Tried it? Tell us what it meant to you.',
+                        'CerebroAegis es nuevo — sea una de sus primeras voces. ¿Lo probó? Cuéntenos qué significó para usted.'],
+  'ld.rev.cta':        ['Share your experience', 'Comparta su experiencia'],
+  'ld.rev.name':       ['Name (optional)', 'Nombre (opcional)'],
+  'ld.rev.loc':        ['City (optional)', 'Ciudad (opcional)'],
+  'ld.rev.text':       ['Your experience', 'Su experiencia'],
+  'ld.rev.text.ph':    ['What happened when you used it?', '¿Qué pasó cuando lo usó?'],
+  'ld.rev.send':       ['Send review', 'Enviar reseña'],
+  'ld.rev.thanks':     ['Thank you! Reviews appear after a quick human check.', '¡Gracias! Las reseñas aparecen tras una revisión humana.'],
+  'ld.rev.err':        ['Please write at least a sentence.', 'Escriba al menos una oración.'],
+  'ld.rev.anon':       ['A community member', 'Miembro de la comunidad'],
 
   /* auth page */
   'au.brand.t.a':      ['Your diary, ', 'Su diario, '],
@@ -402,6 +608,37 @@ const STRINGS = {
   'tab.diary':         ['Diary', 'Diario'],
   'tab.learn':         ['Learn', 'Aprender'],
   'tab.settings':      ['Settings', 'Ajustes'],
+
+  /* onboarding */
+  'ob.1.t':            ['A stroke screener in your pocket', 'Un detector de derrames en su bolsillo'],
+  'ob.1.s':            ['Three quick tests — face, arms, speech — guided by voice, in your language. About 2 minutes.',
+                        'Tres pruebas rápidas — cara, brazos, habla — guiadas por voz, en su idioma. Unos 2 minutos.'],
+  'ob.2.t':            ['Built to be trusted', 'Hecho para ganar su confianza'],
+  'ob.2.a':            ['Works with no internet — even in dead zones', 'Funciona sin internet — incluso sin señal'],
+  'ob.2.b':            ['Your health data stays on this device', 'Sus datos de salud se quedan en este dispositivo'],
+  'ob.2.c':            ['Free forever. No ads, ever.', 'Gratis para siempre. Sin anuncios, nunca.'],
+  'ob.next':           ['Next', 'Siguiente'],
+
+  /* practice mode */
+  'scr.practice':      ["Practice drill — results won't be saved", 'Simulacro de práctica — no se guardará'],
+  'res.practice':      ['PRACTICE DRILL', 'SIMULACRO'],
+
+  /* appearance */
+  'set.appearance':    ['Appearance', 'Apariencia'],
+  'set.appearance.s':  ['Light is easiest to read outdoors', 'El modo claro se lee mejor al aire libre'],
+  'theme.light':       ['Light', 'Claro'],
+  'theme.auto':        ['Auto', 'Auto'],
+  'theme.dark':        ['Dark', 'Oscuro'],
+
+  /* data portability */
+  'set.data':          ['Your data', 'Sus datos'],
+  'set.data.s':        ['Everything lives on this device. Take it with you anytime.',
+                        'Todo vive en este dispositivo. Lléveselo cuando quiera.'],
+  'set.export':        ['Download backup file', 'Descargar copia de seguridad'],
+  'set.import':        ['Restore from backup', 'Restaurar una copia'],
+  'set.exported':      ['Backup downloaded', 'Copia descargada'],
+  'set.imported':      ['Backup restored', 'Copia restaurada'],
+  'set.importErr':     ['That file is not a CerebroAegis backup', 'Ese archivo no es una copia de CerebroAegis'],
 
   /* first-run modal */
   'dm.title':          ['Before you begin', 'Antes de comenzar'],

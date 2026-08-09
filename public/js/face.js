@@ -103,6 +103,34 @@ export function createFaceTest({ onResult }) {
   let lastVideoTime = -1;
   let frames = { rest: [], smile: [] };
   let fpsTimes = [];
+  let lastCoach = 0;
+
+  /* live capture-quality coaching: luma + face size, sampled during positioning */
+  const lumaCanvas = document.createElement('canvas');
+  lumaCanvas.width = 32; lumaCanvas.height = 24;
+  const lumaCtx = lumaCanvas.getContext('2d', { willReadFrequently: true });
+
+  function coach(m) {
+    const now = performance.now();
+    if (now - lastCoach < 900) return null;   /* don't flicker hints */
+    lastCoach = now;
+    try {
+      lumaCtx.drawImage(video, 0, 0, 32, 24);
+      const px = lumaCtx.getImageData(0, 0, 32, 24).data;
+      let sum = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        sum += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      }
+      const luma = sum / (px.length / 4);
+      if (luma < 46) return 'face.hint.dark';
+    } catch { /* canvas blocked — skip */ }
+    if (m) {
+      const rel = m.inter / video.videoWidth;   /* inter-ocular vs frame width */
+      if (rel < 0.11) return 'face.hint.close';
+      if (rel > 0.34) return 'face.hint.far';
+    }
+    return null;
+  }
 
   function setMsg(key) { msg.textContent = t(key); }
   function setPill(key) { pill.textContent = t(key); }
@@ -227,10 +255,13 @@ export function createFaceTest({ onResult }) {
     draw(lm, w, h, m);
 
     if (phase === 'position') {
+      const hint = coach(m);
+      if (hint) setMsg(hint);
+      else if (performance.now() - lastCoach > 850) setMsg('face.msg.position');
       if (m) {
         const nose = lm[IDX.noseTip];
         const centered = nose.x > 0.3 && nose.x < 0.7 && nose.y > 0.25 && nose.y < 0.75;
-        stableFrames = centered ? stableFrames + 1 : 0;
+        stableFrames = (centered && !hint) ? stableFrames + 1 : 0;
         if (stableFrames >= TH.positionFrames) {
           phase = 'baseline'; phaseStart = now;
           setPill('face.pill.baseline'); setMsg('face.msg.baseline');

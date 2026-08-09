@@ -6,6 +6,7 @@ const K = {
   diary: 'ca.diary.v1',
   disclaimer: 'ca.disclaimer.v1',
   lastScreen: 'ca.lastScreen.v1',
+  screenings: 'ca.screenings.v1',
 };
 
 const DEFAULT_SETTINGS = {
@@ -14,6 +15,10 @@ const DEFAULT_SETTINGS = {
   bigText: false,
   name: '',
   yob: '',
+  conditions: '',
+  meds: '',
+  allergies: '',
+  risk: { age: false, bp: false, diabetes: false, prior: false, smoke: false, afib: false },
   contacts: [],        // [{name, phone}]
 };
 
@@ -53,6 +58,12 @@ export function addDiaryEntry(entry) {
   return list;
 }
 
+export function updateDiaryEntry(id, patch) {
+  const list = getDiary().map((e) => (e.id === id ? { ...e, ...patch, id } : e));
+  write(K.diary, list);
+  return list;
+}
+
 export function deleteDiaryEntry(id) {
   const list = getDiary().filter((e) => e.id !== id);
   write(K.diary, list);
@@ -79,3 +90,16 @@ export function acceptDisclaimer() { write(K.disclaimer, true); }
 /* ── last screening (for reference / PDF) ── */
 export function saveLastScreening(data) { write(K.lastScreen, data); }
 export function getLastScreening() { return read(K.lastScreen, null); }
+
+/* ── screening history (every completed screening, capped at 50) ── */
+export function getScreenings() {
+  const list = read(K.screenings, []);
+  return Array.isArray(list) ? list : [];
+}
+
+export function addScreeningRecord(rec) {
+  const list = getScreenings();
+  list.unshift(rec);
+  write(K.screenings, list.slice(0, 50));
+  return list;
+}

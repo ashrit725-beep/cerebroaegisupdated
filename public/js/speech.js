@@ -140,6 +140,7 @@ export function createSpeechTest({ onResult }) {
   const obsPanel = $('#spObserverPanel');
 
   let phrase = '';
+  let lastBlobUrl = null;
   let stream = null, rec = null, chunks = [];
   let analyser = null, audioCtx = null, raf = 0;
   let startedAt = 0, maxTimer = null;
@@ -243,6 +244,13 @@ export function createSpeechTest({ onResult }) {
     analysisTitle.textContent = t('sp.analyzing');
     vibrate(40);
 
+    /* keep the recording for listen-back */
+    if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+    lastBlobUrl = URL.createObjectURL(blob);
+    const pbRow = $('#spPlaybackRow');
+    const player = $('#spPlayer');
+    if (pbRow && player) { player.src = lastBlobUrl; pbRow.hidden = false; }
+
     const caps = getCapabilities();
     let result = null;
 
@@ -330,6 +338,9 @@ export function createSpeechTest({ onResult }) {
     stopRecording();
     releaseAudio();
     setPhrase(pickPhrase());
+    const pbRow = $('#spPlaybackRow');
+    if (pbRow) pbRow.hidden = true;
+    if (lastBlobUrl) { URL.revokeObjectURL(lastBlobUrl); lastBlobUrl = null; }
     analysisCard.hidden = true;
     obsPanel.hidden = true;
     transcriptBox.hidden = true;

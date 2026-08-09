@@ -7,8 +7,8 @@
 
 import { t, getLang } from './i18n.js';
 import { $, openSheet, toast, svgIcon } from './ui.js';
-import { getDiary, addDiaryEntry, deleteDiaryEntry, getSettings } from './store.js';
-import { getCapabilities, tiaReport, diaryPushSilent } from './api.js';
+import { getDiary, addDiaryEntry, updateDiaryEntry, deleteDiaryEntry, getSettings } from './store.js';
+import { getCapabilities, tiaReport, diaryPushSilent, transcribe, extractEpisode } from './api.js';
 
 export const SYMPTOMS = ['numb', 'vision', 'speech', 'balance', 'confusion', 'headache', 'face'];
 const WHEN_OFFSET = { now: 0, today: 3 * 3600e3, yesterday: 24 * 3600e3, week: 4 * 24 * 3600e3, older: 14 * 24 * 3600e3 };
@@ -45,6 +45,8 @@ export function renderDiary() {
 
   flag.hidden = !redFlag(entries);
   empty.hidden = entries.length > 0;
+  renderTrend(entries);
+  document.dispatchEvent(new CustomEvent('ca:data-changed'));
 
   list.querySelectorAll('.entry').forEach((n) => n.remove());
   for (const e of entries) {
@@ -90,41 +92,100 @@ export function renderDiary() {
     });
     right.append(when, del);
 
+    txt.style.cursor = 'pointer';
+    txt.addEventListener('click', () => openAddSheet(e));
     row.append(ic, txt, right);
     list.appendChild(row);
   }
 }
 
-/* ── add-entry bottom sheet ── */
-export function openAddSheet() {
-  const symChips = SYMPTOMS.map((s) =>
-    `<button class="chip-opt" data-sym="${s}">${t('sym.' + s)}</button>`).join('');
-  const whenChips = Object.keys(WHEN_OFFSET).map((w, i) =>
-    `<button class="chip-opt ${i === 0 ? 'sel' : ''}" data-when="${w}">${t('when.' + w)}</button>`).join('');
-  const durChips = DUR.map((d, i) =>
-    `<button class="chip-opt ${i === 0 ? 'sel' : ''}" data-dur="${d}">${t('dur.' + d)}</button>`).join('');
+/* ── 8-week trend: single-series bars, brand hue, selective labels ── */
+function renderTrend(entries) {
+  const card = $('#trendCard');
+  const host = $('#trendHost');
+  if (!card || !host) return;
+  card.hidden = entries.length === 0;
+  if (entries.length === 0) { host.innerHTML = ''; return; }
 
+  const WEEK = 7 * 24 * 3600e3;
+  const now = Date.now();
+  const counts = new Array(8).fill(0);
+  for (const e of entries) {
+    const ago = now - e.ts;
+    if (ago < 0 || ago >= 8 * WEEK) continue;
+    counts[7 - Math.floor(ago / WEEK)] += 1;
+  }
+  const maxV = Math.max(3, ...counts);
+  const W = 320, H = 96, plotH = 64, baseY = 78, gap = 8;
+  const bw = (W - gap * 7) / 8;
+  const es = getLang() === 'es';
+  const fmt = (ts) => new Date(ts).toLocaleDateString(es ? 'es-US' : 'en-US', { month: 'numeric', day: 'numeric' });
+  const maxIdx = counts.indexOf(Math.max(...counts));
+
+  let bars = '';
+  for (let i = 0; i < 8; i++) {
+    const x = i * (bw + gap);
+    const h = Math.round((counts[i] / maxV) * plotH);
+    const weekStart = now - (8 - i) * WEEK;
+    const label = `${fmt(weekStart)}–${fmt(weekStart + WEEK - 1)}: ${counts[i]}`;
+    bars += `<rect x="${x}" y="${baseY - plotH}" width="${bw}" height="${plotH}" rx="4" fill="var(--surface-2)"><title>${label}</title></rect>`;
+    if (h > 0) {
+      bars += `<rect x="${x}" y="${baseY - h}" width="${bw}" height="${h}" rx="4" fill="#4F46E5"><title>${label}</title></rect>`;
+    }
+    if (i === maxIdx && counts[i] > 0) {
+      bars += `<text x="${x + bw / 2}" y="${baseY - h - 6}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">${counts[i]}</text>`;
+    }
+  }
+  const total8w = counts.reduce((a, b) => a + b, 0);
+  host.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"
+         role="img" aria-label="${t('diary.trend')}: ${total8w}">
+      ${bars}
+      <line x1="0" y1="${baseY}" x2="${W}" y2="${baseY}" stroke="var(--line)" stroke-width="1"/>
+      <text x="0" y="${H - 2}" font-size="10" fill="var(--ink-3)" font-weight="600">${fmt(now - 8 * WEEK)}</text>
+      <text x="${W}" y="${H - 2}" text-anchor="end" font-size="10" fill="var(--ink-3)" font-weight="600">${es ? 'hoy' : 'today'}</text>
+    </svg>`;
+}
+
+/* ── add-entry bottom sheet ── */
+export function openAddSheet(editEntry = null) {
+  const isEdit = !!(editEntry && editEntry.id);
+  const symChips = SYMPTOMS.map((s) =>
+    `<button class="chip-opt ${isEdit && editEntry.symptoms.includes(s) ? 'sel' : ''}" data-sym="${s}">${t('sym.' + s)}</button>`).join('');
+  const whenChips = Object.keys(WHEN_OFFSET).map((w, i) =>
+    `<button class="chip-opt ${!isEdit && i === 0 ? 'sel' : ''}" data-when="${w}">${t('when.' + w)}</button>`).join('');
+  const durChips = DUR.map((d, i) =>
+    `<button class="chip-opt ${isEdit ? (editEntry.duration === d ? 'sel' : '') : (i === 0 ? 'sel' : '')}" data-dur="${d}">${t('dur.' + d)}</button>`).join('');
+
+  const caps = getCapabilities();
+  const voiceReady = !isEdit && caps.online && caps.whisper && caps.claude
+    && navigator.mediaDevices && window.MediaRecorder;
   const sheet = openSheet(`
-    <h2>${t('diary.sh.title')}</h2>
-    <label class="f-label">${t('diary.sh.when')}</label>
-    <div class="chip-select" id="shWhen">${whenChips}</div>
+    <h2>${t(isEdit ? 'diary.sh.edit' : 'diary.sh.title')}</h2>
+    ${voiceReady ? `<button type="button" class="btn btn-secondary mt16" id="shVoice">
+      <svg><use href="#i-mic"/></svg><span id="shVoiceLabel">${t('voice.btn')}</span>
+    </button>` : ''}
+    <div ${isEdit ? 'hidden' : ''}>
+      <label class="f-label">${t('diary.sh.when')}</label>
+      <div class="chip-select" id="shWhen">${whenChips}</div>
+    </div>
     <label class="f-label">${t('diary.sh.sym')}</label>
     <div class="chip-select" id="shSym">${symChips}</div>
     <label class="f-label">${t('diary.sh.side')}</label>
     <div class="seg" id="shSide">
-      <button data-side="left">${t('side.left')}</button>
-      <button data-side="right">${t('side.right')}</button>
-      <button data-side="both">${t('side.both')}</button>
-      <button class="sel" data-side="na">${t('side.na')}</button>
+      <button ${isEdit && editEntry.side === 'left' ? 'class="sel"' : ''} data-side="left">${t('side.left')}</button>
+      <button ${isEdit && editEntry.side === 'right' ? 'class="sel"' : ''} data-side="right">${t('side.right')}</button>
+      <button ${isEdit && editEntry.side === 'both' ? 'class="sel"' : ''} data-side="both">${t('side.both')}</button>
+      <button ${!isEdit || editEntry.side === 'na' ? 'class="sel"' : ''} data-side="na">${t('side.na')}</button>
     </div>
     <label class="f-label">${t('diary.sh.dur')}</label>
     <div class="chip-select" id="shDur">${durChips}</div>
     <div class="row mt16">
       <label class="f-label mt0 grow">${t('diary.sh.resolved')}</label>
-      <label class="switch"><input type="checkbox" id="shResolved" checked><span class="trk"></span></label>
+      <label class="switch"><input type="checkbox" id="shResolved" ${!isEdit || editEntry.resolved ? 'checked' : ''}><span class="trk"></span></label>
     </div>
     <label class="f-label">${t('diary.sh.notes')}</label>
-    <textarea class="input" id="shNotes" placeholder="${t('diary.sh.notes.ph')}"></textarea>
+    <textarea class="input" id="shNotes" placeholder="${t('diary.sh.notes.ph')}">${isEdit ? (editEntry.notes || '').replace(/</g, '&lt;') : ''}</textarea>
     <button class="btn btn-primary mt24" id="shSave">${t('diary.sh.save')}</button>
     <button class="btn btn-ghost" id="shCancel">${t('common.cancel')}</button>
   `);
@@ -147,6 +208,67 @@ export function openAddSheet() {
   single('#shDur', 'data-dur');
   single('#shSide', 'data-side');
 
+  /* ── voice-described episode: record → Whisper → Claude → prefill ── */
+  if (voiceReady) {
+    const vBtn = root.querySelector('#shVoice');
+    const vLabel = root.querySelector('#shVoiceLabel');
+    let vRec = null, vChunks = [], vStream = null, vTimer = null, vBusy = false;
+
+    const applyExtract = (ex) => {
+      root.querySelectorAll('#shSym .chip-opt').forEach((b) =>
+        b.classList.toggle('sel', ex.symptoms.includes(b.dataset.sym)));
+      root.querySelectorAll('#shSide button').forEach((b) =>
+        b.classList.toggle('sel', b.dataset.side === ex.side));
+      root.querySelectorAll('#shDur .chip-opt').forEach((b) =>
+        b.classList.toggle('sel', b.dataset.dur === ex.duration));
+      root.querySelector('#shResolved').checked = !!ex.resolved;
+      if (ex.notes) root.querySelector('#shNotes').value = ex.notes;
+    };
+
+    const stopVoice = () => {
+      clearTimeout(vTimer);
+      try { vRec && vRec.state !== 'inactive' && vRec.stop(); } catch { /* done */ }
+    };
+
+    vBtn.addEventListener('click', async () => {
+      if (vBusy) return;
+      if (vRec && vRec.state === 'recording') { stopVoice(); return; }
+      try {
+        vStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch { toast(t('sp.err.mic')); return; }
+      vChunks = [];
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', '']
+        .find((m) => m === '' || MediaRecorder.isTypeSupported(m));
+      vRec = new MediaRecorder(vStream, mime ? { mimeType: mime } : undefined);
+      vRec.ondataavailable = (e) => { if (e.data.size) vChunks.push(e.data); };
+      vRec.onstop = async () => {
+        vStream.getTracks().forEach((tr) => tr.stop());
+        vBusy = true;
+        vBtn.classList.remove('btn-danger'); vBtn.classList.add('btn-secondary');
+        vLabel.textContent = t('voice.working');
+        try {
+          const blob = new Blob(vChunks, { type: vRec.mimeType || 'audio/webm' });
+          if (blob.size < 3000) throw new Error('too short');
+          const tr = await transcribe(blob, blob.type);
+          if (!tr.text || tr.text.trim().length < 5) throw new Error('empty');
+          const ex = await extractEpisode(tr.text);
+          if (!ex.symptoms || !ex.symptoms.length) throw new Error('nothing');
+          applyExtract(ex);
+          vLabel.textContent = t('voice.done');
+          toast(t('voice.done'));
+        } catch {
+          vLabel.textContent = t('voice.btn');
+          toast(t('voice.fail'));
+        }
+        vBusy = false;
+      };
+      vRec.start(250);
+      vBtn.classList.remove('btn-secondary'); vBtn.classList.add('btn-danger');
+      vLabel.textContent = t('voice.rec');
+      vTimer = setTimeout(stopVoice, 20000);
+    });
+  }
+
   root.querySelector('#shCancel').addEventListener('click', sheet.close);
   root.querySelector('#shSave').addEventListener('click', () => {
     const symptoms = [...root.querySelectorAll('#shSym .sel')].map((b) => b.dataset.sym);
@@ -157,15 +279,17 @@ export function openAddSheet() {
 
     if (whenKey === 'now' && duration === 'ongoing') toast(t('diary.needNow'), 4200);
 
-    const next = addDiaryEntry({
-      ts: Date.now() - WHEN_OFFSET[whenKey],
+    const fields = {
       symptoms, side, duration,
       resolved: root.querySelector('#shResolved').checked,
       notes: root.querySelector('#shNotes').value.trim().slice(0, 400),
       lang: getLang(),
-    });
+    };
+    const next = isEdit
+      ? updateDiaryEntry(editEntry.id, fields)
+      : addDiaryEntry({ ts: Date.now() - WHEN_OFFSET[whenKey], ...fields });
     sheet.close();
-    toast(t('diary.saved'));
+    toast(t(isEdit ? 'diary.updated' : 'diary.saved'));
     renderDiary();
     diaryPushSilent(next);
   });
@@ -173,7 +297,7 @@ export function openAddSheet() {
 
 /* ── clinician PDF (jsPDF UMD, bundled locally) ── */
 let jsPdfLoaded = false;
-async function ensureJsPdf() {
+export async function ensureJsPdf() {
   if (jsPdfLoaded && window.jspdf) return;
   await new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -256,12 +380,23 @@ export async function exportPdf() {
   doc.text(es ? 'Paciente' : 'Patient', M, y);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
   const now = new Date().toLocaleString(es ? 'es-US' : 'en-US');
-  doc.text([
+  const medLine = (label, val) => `${label}: ${(val || '').trim() || '—'}`;
+  const riskKeys = ['age', 'bp', 'diabetes', 'prior', 'smoke', 'afib'];
+  const riskOn = riskKeys.filter((k) => s.risk && s.risk[k]);
+  const riskLabel = riskOn.length
+    ? riskOn.map((k) => t('risk.' + k)).join(', ')
+    : (es ? 'ninguno registrado' : 'none on file');
+  const patientLines = [
     `${es ? 'Nombre' : 'Name'}: ${s.name || '—'}    ${es ? 'Año de nacimiento' : 'Year of birth'}: ${s.yob || '—'}`,
+    medLine(es ? 'Condiciones' : 'Conditions', s.conditions),
+    medLine(es ? 'Medicamentos' : 'Medications', s.meds),
+    medLine(es ? 'Alergias' : 'Allergies', s.allergies),
+    `${es ? 'Factores de riesgo' : 'Risk factors'}: ${riskLabel}`,
     `${es ? 'Informe generado' : 'Report generated'}: ${now}`,
     `${es ? 'Episodios registrados' : 'Episodes logged'}: ${entries.length}`,
-  ], M, y + 18);
-  y += 66;
+  ].flatMap((l) => doc.splitTextToSize(l, W - 2 * M));
+  doc.text(patientLines, M, y + 18);
+  y += 30 + patientLines.length * 13;
 
   /* red flag box */
   if (redFlag(entries)) {

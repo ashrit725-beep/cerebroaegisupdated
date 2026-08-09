@@ -1,7 +1,7 @@
 # CerebroAegis
 
 **Free stroke & TIA screening for every community.**
-Built by Ashrit Talluri & Aditya Mirchandani · Contact: 770-649-3107
+Built by Ashrit Talluri, Aditya Mirchandani & Angad Singh · Contact: 770-649-3107
 
 Every minute a stroke goes untreated, ~1.9 million neurons die. CerebroAegis is a
 zero-cost web app that puts a rapid, localized F.A.S.T. screening, a one-touch
@@ -144,6 +144,13 @@ No frontend framework, no build step, no external database — health data stays
 on the user's device (localStorage) unless they explicitly back it up, trigger
 an AI summary, or send an SMS. Rate limiting guards all API endpoints
 (30 req/min/IP; 10/min for credentials).
+
+## Reviews (real testimonials only)
+
+The landing page shows visitor reviews — but only after **you** approve them.
+Submissions land in `data/reviews.json` with `"pending": true`; open that file,
+read the review, and change it to `"pending": false` to publish. Nothing is
+ever auto-published and nothing is invented.
 
 ## Deploying (free tiers work)
 

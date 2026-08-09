@@ -209,6 +209,44 @@ app.post('/api/interpret', async (req, res) => {
   }
 });
 
+/* ═══ Claude — voice-described episode → structured diary fields ═══ */
+const EXTRACT_SYSTEM = `You convert a patient's spoken description of a transient neurological episode into structured fields for a TIA diary. The speaker may be elderly, speaking casually, in English or Spanish.
+
+Fields:
+- symptoms: array from EXACTLY this set: "numb" (numbness/weakness/tingling/heaviness), "vision" (vision loss, blur, double vision, spots), "speech" (slurred/garbled/word-finding trouble), "balance" (dizziness, vertigo, falls, coordination), "confusion" (confusion, memory gap, disorientation), "headache" (sudden severe headache), "face" (face drooping/numbness). Include every symptom mentioned; at least one if anything neurological is described.
+- side: "left" | "right" | "both" | "na" (body side affected, if stated)
+- duration: "1_5" | "5_30" | "30_60" | "gt60" | "ongoing" (best fit; "ongoing" if still happening)
+- resolved: boolean (false if still happening or unclear)
+- notes: one short sentence in the speaker's language capturing specifics (max 120 chars)
+
+Respond with ONLY valid JSON: {"symptoms":[...],"side":"...","duration":"...","resolved":true,"notes":"..."}
+If the description contains nothing neurological, respond {"symptoms":[]}.`;
+
+app.post('/api/extract-episode', async (req, res) => {
+  if (!ANTHROPIC_KEY) return res.status(503).json({ error: 'Claude key not configured on server.' });
+  const { text } = req.body || {};
+  if (typeof text !== 'string' || text.trim().length < 5) {
+    return res.status(400).json({ error: 'No description text provided.' });
+  }
+  try {
+    const out = await askClaude(EXTRACT_SYSTEM, text.trim().slice(0, 1200), 400);
+    const json = extractJson(out);
+    if (!json || !Array.isArray(json.symptoms)) return res.status(502).json({ error: 'Bad AI response shape.' });
+    const SYMS = ['numb', 'vision', 'speech', 'balance', 'confusion', 'headache', 'face'];
+    const DURS = ['1_5', '5_30', '30_60', 'gt60', 'ongoing'];
+    const SIDES = ['left', 'right', 'both', 'na'];
+    res.json({
+      symptoms: json.symptoms.filter((x) => SYMS.includes(x)).slice(0, 7),
+      side: SIDES.includes(json.side) ? json.side : 'na',
+      duration: DURS.includes(json.duration) ? json.duration : '1_5',
+      resolved: typeof json.resolved === 'boolean' ? json.resolved : true,
+      notes: String(json.notes || '').slice(0, 120),
+    });
+  } catch (e) {
+    res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });
+  }
+});
+
 /* ═══ Claude — TIA diary clinician narrative ═══ */
 const TIA_SYSTEM = `You are the clinical-documentation engine inside CerebroAegis, a free stroke/TIA screening app. You receive a patient-kept diary of transient neurological episodes and write a factual summary a busy clinician at a free community clinic can scan in 20 seconds.
 
@@ -245,6 +283,64 @@ app.post('/api/tia-report', async (req, res) => {
     res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });
   }
 });
+
+/* ═══ Reviews — real testimonials only ═══
+   Visitors submit; entries sit in data/reviews.json as pending until a founder
+   flips "pending": false. The landing shows approved ones. No fabricated quotes. */
+{
+  const fsr = fs;
+  const REV_FILE = path.join(ROOT, 'data', 'reviews.json');
+  let rev = { reviews: [] };
+  try { rev = JSON.parse(fsr.readFileSync(REV_FILE, 'utf8')); } catch { /* fresh */ }
+  if (!Array.isArray(rev.reviews)) rev = { reviews: [] };
+  const persistRev = () => {
+    try {
+      fsr.mkdirSync(path.dirname(REV_FILE), { recursive: true });
+      fsr.writeFileSync(REV_FILE + '.tmp', JSON.stringify(rev, null, 2));
+      fsr.renameSync(REV_FILE + '.tmp', REV_FILE);
+    } catch { /* disk issue — reviews are non-critical */ }
+  };
+
+  const revHits = new Map();
+  app.get('/api/reviews', (_req, res) => {
+    res.json({
+      reviews: rev.reviews
+        .filter((r) => r.pending === false)
+        .slice(-12)
+        .reverse()
+        .map((r) => ({ name: r.name, location: r.location, rating: r.rating, text: r.text, lang: r.lang })),
+    });
+  });
+
+  app.post('/api/reviews', (req, res) => {
+    const now = Date.now();
+    const key = req.ip || 'unknown';
+    const list = (revHits.get(key) || []).filter((x) => now - x < 60_000);
+    if (list.length >= 5) return res.status(429).json({ error: 'Too many submissions.' });
+    list.push(now);
+    revHits.set(key, list);
+
+    const { name, location, rating, text, lang } = req.body || {};
+    const clean = String(text || '').trim();
+    if (clean.length < 10 || clean.length > 280) {
+      return res.status(400).json({ error: 'Review text must be 10–280 characters.' });
+    }
+    const r = Math.round(Number(rating));
+    rev.reviews.push({
+      id: 'r' + now.toString(36),
+      name: String(name || '').trim().slice(0, 40),
+      location: String(location || '').trim().slice(0, 40),
+      rating: r >= 1 && r <= 5 ? r : 5,
+      text: clean,
+      lang: lang === 'es' ? 'es' : 'en',
+      pending: true,
+      ts: new Date().toISOString(),
+    });
+    if (rev.reviews.length > 500) rev.reviews = rev.reviews.slice(-500);
+    persistRev();
+    res.status(201).json({ ok: true, pending: true });
+  });
+}
 
 /* ── static site: marketing landing at /, PWA app at /app, auth at /auth ── */
 const PUB = path.join(ROOT, 'public');
