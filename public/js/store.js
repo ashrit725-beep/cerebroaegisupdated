@@ -7,6 +7,7 @@ const K = {
   disclaimer: 'ca.disclaimer.v1',
   lastScreen: 'ca.lastScreen.v1',
   screenings: 'ca.screenings.v1',
+  vitals: 'ca.vitals.v1',
 };
 
 const DEFAULT_SETTINGS = {
@@ -20,6 +21,7 @@ const DEFAULT_SETTINGS = {
   allergies: '',
   risk: { age: false, bp: false, diabetes: false, prior: false, smoke: false, afib: false },
   contacts: [],        // [{name, phone}]
+  emNumber: '911',     // local emergency number: 911 Americas · 112 EU/GSM · 999 UK · 000 AU
 };
 
 function read(key, fallback) {
@@ -102,4 +104,56 @@ export function addScreeningRecord(rec) {
   list.unshift(rec);
   write(K.screenings, list.slice(0, 50));
   return list;
+}
+
+/* ── blood-pressure & pulse log (hypertension = #1 modifiable stroke risk) ── */
+export function getVitals() {
+  const list = read(K.vitals, []);
+  return Array.isArray(list) ? list : [];
+}
+
+export function addVital({ sys, dia, pulse }) {
+  const list = getVitals();
+  list.unshift({
+    id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ts: Date.now(),
+    sys: Math.round(sys),
+    dia: Math.round(dia),
+    pulse: pulse ? Math.round(pulse) : null,
+  });
+  write(K.vitals, list.slice(0, 200));
+  return list;
+}
+
+export function deleteVital(id) {
+  const list = getVitals().filter((v) => v.id !== id);
+  write(K.vitals, list);
+  return list;
+}
+
+/* ── anonymous community-screening tally (health fairs / clinic kiosks) ──
+   No names, no PII: timestamp, verdict level, per-test statuses only. */
+const K_TALLY = 'ca.tally.v1';
+
+export function getTally() {
+  try {
+    const list = JSON.parse(localStorage.getItem(K_TALLY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
+
+export function addTallyRecord(rec) {
+  const list = getTally();
+  list.unshift(rec);
+  try { localStorage.setItem(K_TALLY, JSON.stringify(list.slice(0, 500))); } catch { /* full */ }
+  return list;
+}
+
+/* AHA-style categories. ≥180/120 = hypertensive crisis → urgent banner. */
+export function bpCategory(sys, dia) {
+  if (sys >= 180 || dia >= 120) return 'crisis';
+  if (sys >= 140 || dia >= 90) return 'high2';
+  if (sys >= 130 || dia >= 80) return 'high1';
+  if (sys >= 120) return 'elevated';
+  return 'normal';
 }

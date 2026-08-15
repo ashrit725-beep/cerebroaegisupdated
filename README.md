@@ -4,10 +4,19 @@
 Built by Ashrit Talluri, Aditya Mirchandani & Angad Singh · Contact: 770-649-3107
 
 Every minute a stroke goes untreated, ~1.9 million neurons die. CerebroAegis is a
-zero-cost web app that puts a rapid, localized F.A.S.T. screening, a one-touch
-emergency relay, and a longitudinal TIA diary in anyone's pocket — bilingual
-(English/Español), built for low digital literacy, and engineered to run **fully
-offline** in deep rural zones.
+zero-cost web app that puts a rapid, localized **BE-FAST** screening (Balance,
+Eyes, Face, Arms, Speech — Time), a live symptom clock, a one-touch emergency
+relay with a spoken **911 script** and SMS/WhatsApp family alerts, a tap-to-speak
+aphasia board, a **community screening mode** for health fairs, and a
+longitudinal TIA + blood-pressure diary in anyone's pocket — trilingual
+(English/Español/Français), built for low digital literacy, WCAG-audited, and
+engineered to run **fully offline** in deep rural zones. Layouts stay usable
+down to watch-class 240-px browsers, with native Apple Watch / Wear OS
+companions on the public roadmap.
+
+Adding a language is one overlay file (`public/js/lang/*.js`) — missing keys
+fall back to English so a partial translation can never break the UI. New
+languages ship only after native-speaker review.
 
 > **Medical disclaimer:** CerebroAegis is a screening and educational aid. It is
 > not a medical device, provides no diagnosis, and can never rule out a stroke.
@@ -71,7 +80,14 @@ chip.
 
 ## What's inside (feature → implementation)
 
-**1. Real-Time Emergency Screener (F.A.S.T.)**
+**1. Real-Time Emergency Screener (full BE-FAST)**
+- **Balance** — real postural-sway measurement: phone held to the chest,
+  `devicemotion` acceleration variance over a guided 10-second stand, with a
+  "suddenly can't stand" fast-path and observer fallback. Catches the
+  posterior-circulation strokes classic F.A.S.T. misses. (`public/js/balance.js`)
+- **Eyes** — gross visual-field self-check: fixation cross + eight timed corner
+  flashes; repeated misses concentrated on one side (the hemianopia pattern)
+  flag abnormal, then a double-vision self-report. (`public/js/eyes.js`)
 - **Face symmetry** — Google MediaPipe FaceLandmarker (478 3-D landmarks +
   blendshapes) running on-device via WASM. Measures oral-commissure droop and
   palpebral-fissure asymmetry during a guided rest → forced-smile sequence,
@@ -103,13 +119,29 @@ chip.
   resolution), red-flag pattern detection (episode clustering), and a clean
   clinician PDF generated on-device with jsPDF — with an optional Claude-written
   clinical narrative when online. (`public/js/tia.js`)
+- **Blood-pressure log:** hypertension is the #1 controllable stroke risk —
+  readings from any cuff, AHA-style categories, an instant ≥180/120
+  hypertensive-crisis banner, and a validated two-series trend chart. Included
+  in the clinician PDF and local backups.
 - **Bilingual & accessible:** every string in English + Latin-American Spanish,
   64 px+ tap targets, WCAG-strong contrast, optional extra-large text, voice
   guidance, and an installable PWA (Add to Home Screen on any phone).
 
+**4. Crisis & prevention toolkit**
+- **Symptom clock** — time-last-seen-well tracked live against the 4.5-hour
+  thrombolysis window: on the results screen, the emergency screen, the SMS,
+  and the PDF. (`public/js/risk.js`)
+- **Tap-to-speak board** — twelve giant bilingual tiles that speak out loud
+  (on-device speechSynthesis) for sudden aphasia: "CALL 911", "I understand
+  you", "Call my family" (auto-personalized). (`public/js/board.js`)
+- **Nearest-ER map link**, **guest screening** (screen someone else without
+  touching your history), a personalized **prevention-plan PDF** built from the
+  user's risk factors + BP log, and **Ask Claude** — a hard-guarded,
+  education-only stroke Q&A (`POST /api/ask`).
+
 ---
 
-**4. Landing page & optional accounts**
+**5. Landing page & optional accounts**
 - **Marketing landing** at `/` — dark, modern, bilingual, with a live phone
   mockup, bento feature grid, and scroll-reveal animations. The app itself
   lives at `/app`, sign-in at `/auth`.
@@ -133,6 +165,7 @@ cerebroaegis/
 │     POST /api/transcribe    → OpenAI Whisper (verbose_json)
 │     POST /api/interpret     → Claude: bilingual screening explanation (strict JSON)
 │     POST /api/tia-report    → Claude: clinician narrative for the PDF
+│     POST /api/ask           → Claude: guarded education-only stroke Q&A
 ├── server/auth.js        accounts + TIA-diary cloud backup
 │     POST /api/auth/signup · login · logout   GET /api/auth/me
 │     GET/PUT /api/diary      per-user diary backup (auth required)

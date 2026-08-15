@@ -148,10 +148,11 @@ export function registerAuth(app, ROOT) {
     res.json({ ok: true });
   });
 
+  /* 200 with user:null when anonymous — a signed-out visitor is not an error,
+     and this keeps the browser console clean on every boot */
   app.get('/api/auth/me', (req, res) => {
     const user = readSession(req);
-    if (!user) return res.status(401).json({ error: 'Not signed in.' });
-    res.json({ user: publicUser(user) });
+    res.json({ user: user ? publicUser(user) : null });
   });
 
   /* ── TIA diary cloud backup ── */

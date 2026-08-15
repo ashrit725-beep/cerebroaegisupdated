@@ -5,10 +5,13 @@
    Claude-written clinical narrative when online).
    ═══════════════════════════════════════════════════════════════ */
 
-import { t, getLang } from './i18n.js';
+import { t, tIn, getLang, locale } from './i18n.js';
 import { $, openSheet, toast, svgIcon } from './ui.js';
-import { getDiary, addDiaryEntry, updateDiaryEntry, deleteDiaryEntry, getSettings } from './store.js';
-import { getCapabilities, tiaReport, diaryPushSilent, transcribe, extractEpisode } from './api.js';
+import {
+  getDiary, addDiaryEntry, updateDiaryEntry, deleteDiaryEntry, getSettings,
+  getVitals, addVital, deleteVital, bpCategory,
+} from './store.js';
+import { getCapabilities, tiaReport, diaryPushSilent, transcribe, extractEpisode, bpInsights } from './api.js';
 
 export const SYMPTOMS = ['numb', 'vision', 'speech', 'balance', 'confusion', 'headache', 'face'];
 const WHEN_OFFSET = { now: 0, today: 3 * 3600e3, yesterday: 24 * 3600e3, week: 4 * 24 * 3600e3, older: 14 * 24 * 3600e3 };
@@ -23,7 +26,7 @@ export function redFlag(entries) {
 }
 
 function fmtDate(ts) {
-  return new Date(ts).toLocaleString(getLang() === 'es' ? 'es-US' : 'en-US', {
+  return new Date(ts).toLocaleString(locale(), {
     month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   });
 }
@@ -46,6 +49,7 @@ export function renderDiary() {
   flag.hidden = !redFlag(entries);
   empty.hidden = entries.length > 0;
   renderTrend(entries);
+  renderVitals();
   document.dispatchEvent(new CustomEvent('ca:data-changed'));
 
   list.querySelectorAll('.entry').forEach((n) => n.remove());
@@ -118,8 +122,8 @@ function renderTrend(entries) {
   const maxV = Math.max(3, ...counts);
   const W = 320, H = 96, plotH = 64, baseY = 78, gap = 8;
   const bw = (W - gap * 7) / 8;
-  const es = getLang() === 'es';
-  const fmt = (ts) => new Date(ts).toLocaleDateString(es ? 'es-US' : 'en-US', { month: 'numeric', day: 'numeric' });
+  const fmt = (ts) => new Date(ts).toLocaleDateString(locale(), { month: 'numeric', day: 'numeric' });
+  const TODAY = { en: 'today', es: 'hoy', fr: "aujourd'hui" }[getLang()] || 'today';
   const maxIdx = counts.indexOf(Math.max(...counts));
 
   let bars = '';
@@ -143,8 +147,148 @@ function renderTrend(entries) {
       ${bars}
       <line x1="0" y1="${baseY}" x2="${W}" y2="${baseY}" stroke="var(--line)" stroke-width="1"/>
       <text x="0" y="${H - 2}" font-size="10" fill="var(--ink-3)" font-weight="600">${fmt(now - 8 * WEEK)}</text>
-      <text x="${W}" y="${H - 2}" text-anchor="end" font-size="10" fill="var(--ink-3)" font-weight="600">${es ? 'hoy' : 'today'}</text>
+      <text x="${W}" y="${H - 2}" text-anchor="end" font-size="10" fill="var(--ink-3)" font-weight="600">${TODAY}</text>
     </svg>`;
+}
+
+/* ═══════════════ blood-pressure log (hypertension = #1 risk) ═══════════════
+   Chart: two-series line (systolic above diastolic by definition), dataviz-
+   validated pair #6E7BF2 / #0F9DB8 (passes light+dark surfaces); diastolic
+   dashed + both direct-labeled so identity never rides on color alone. */
+
+const BP_COLORS = { sys: '#6E7BF2', dia: '#0F9DB8' };
+
+export function renderVitals() {
+  const card = $('#bpCard');
+  if (!card) return;
+  const list = getVitals();
+  const latest = list[0];
+  const latestBox = $('#bpLatest');
+  const crisis = $('#bpCrisis');
+  const host = $('#bpTrendHost');
+
+  crisis.hidden = !(latest && bpCategory(latest.sys, latest.dia) === 'crisis');
+
+  if (!latest) {
+    latestBox.hidden = true;
+    host.innerHTML = '';
+    return;
+  }
+
+  const cat = bpCategory(latest.sys, latest.dia);
+  latestBox.hidden = false;
+  latestBox.innerHTML = `
+    <div class="bp-num"><b>${latest.sys}<span>/</span>${latest.dia}</b>
+      <span class="bp-unit">mmHg${latest.pulse ? ` · ♥ ${latest.pulse}` : ''}</span></div>
+    <span class="bp-cat ${cat}">${t('bp.cat.' + cat)}</span>
+    <button class="del" id="bpDelLast" aria-label="Delete" style="min-width:44px;min-height:44px;display:grid;place-items:center;color:var(--ink-3)"></button>`;
+  const delBtn = latestBox.querySelector('#bpDelLast');
+  delBtn.appendChild(svgIcon('i-trash', 18));
+  delBtn.addEventListener('click', () => {
+    deleteVital(latest.id);
+    toast(t('bp.deleted'));
+    renderVitals();
+  });
+
+  /* chart needs ≥ 2 readings to be a trend */
+  const pts = list.slice(0, 14).reverse();
+  if (pts.length < 2) { host.innerHTML = ''; return; }
+
+  const W = 320, H = 110, padL = 6, padR = 34, topY = 12, baseY = 88;
+  const lo = Math.min(60, ...pts.map((p) => p.dia)) - 6;
+  const hi = Math.max(150, ...pts.map((p) => p.sys)) + 6;
+  const x = (i) => padL + (i / (pts.length - 1)) * (W - padL - padR);
+  const y = (v) => baseY - ((v - lo) / (hi - lo)) * (baseY - topY);
+  const path = (key) => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
+  const fmt = (ts) => new Date(ts).toLocaleDateString(locale(), { month: 'numeric', day: 'numeric' });
+  const TODAY = { en: 'today', es: 'hoy', fr: "aujourd'hui" }[getLang()] || 'today';
+  const dots = (key) => pts.map((p, i) =>
+    `<circle cx="${x(i).toFixed(1)}" cy="${y(p[key]).toFixed(1)}" r="3.4" fill="${BP_COLORS[key]}" stroke="var(--surface)" stroke-width="2"><title>${fmt(p.ts)}: ${p.sys}/${p.dia}</title></circle>`).join('');
+
+  paintBpAi(list);
+  host.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img"
+         aria-label="${t('bp.chart.aria', { n: pts.length })}">
+      <line x1="0" y1="${y(140).toFixed(1)}" x2="${W - padR}" y2="${y(140).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 4" stroke-width="1"/>
+      <text x="${W - padR + 4}" y="${(y(140) + 3).toFixed(1)}" font-size="9" fill="var(--ink-3)" font-weight="600">140</text>
+      <line x1="0" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="var(--line)" stroke-width="1"/>
+      <path d="${path('sys')}" fill="none" stroke="${BP_COLORS.sys}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${path('dia')}" fill="none" stroke="${BP_COLORS.dia}" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dots('sys')}${dots('dia')}
+      <text x="${W - padR + 4}" y="${(y(last.sys) + 3).toFixed(1)}" font-size="10" font-weight="800" fill="var(--ink)">${last.sys}</text>
+      <text x="${W - padR + 4}" y="${(y(last.dia) + 3).toFixed(1)}" font-size="10" font-weight="800" fill="var(--ink)">${last.dia}</text>
+      <text x="0" y="${H - 2}" font-size="10" fill="var(--ink-3)" font-weight="600">${fmt(pts[0].ts)}</text>
+      <text x="${W - padR}" y="${H - 2}" text-anchor="end" font-size="10" fill="var(--ink-3)" font-weight="600">${TODAY}</text>
+    </svg>
+    <div class="bp-legend">
+      <span><i style="background:${BP_COLORS.sys}"></i>${t('bp.sys')}</span>
+      <span><i class="dash" style="background:${BP_COLORS.dia}"></i>${t('bp.dia')}</span>
+    </div>`;
+}
+
+/* Claude reads the trend — shown only when online + key + ≥3 readings */
+let bpAiBusy = false;
+function paintBpAi(list) {
+  const wrap = $('#bpAiWrap');
+  if (!wrap) return;
+  const caps = getCapabilities();
+  const ok = caps.online && caps.claude && list.length >= 3;
+  wrap.hidden = !ok;
+}
+
+export function wireBpAi() {
+  const btn = $('#btnBpAi');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    if (bpAiBusy) return;
+    bpAiBusy = true;
+    const out = $('#bpAiOut');
+    out.hidden = false;
+    out.innerHTML = '<div class="skel" style="height:13px;width:86%"></div><div class="skel mt8" style="height:13px;width:70%"></div>';
+    try {
+      const r = await bpInsights(getVitals().slice(0, 30));
+      const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      out.innerHTML = r.insights.map((i) => `<p class="bp-ai-line">${esc(i)}</p>`).join('')
+        + (r.encouragement ? `<p class="bp-ai-line enc">${esc(r.encouragement)}</p>` : '');
+    } catch {
+      out.innerHTML = `<p class="muted small">${t('ai.fail')}</p>`;
+    }
+    bpAiBusy = false;
+  });
+}
+
+export function openBpSheet() {
+  const sheet = openSheet(`
+    <h2>${t('bp.sh.title')}</h2>
+    <p class="muted small mt8">${t('bp.sh.sub')}</p>
+    <div class="bp-inputs mt16">
+      <div><label class="f-label mt0" for="bpSys">${t('bp.sys')}</label>
+        <input class="input" id="bpSys" inputmode="numeric" maxlength="3" placeholder="120" style="margin-top:6px"></div>
+      <div><label class="f-label mt0" for="bpDia">${t('bp.dia')}</label>
+        <input class="input" id="bpDia" inputmode="numeric" maxlength="3" placeholder="80" style="margin-top:6px"></div>
+      <div><label class="f-label mt0" for="bpPulse">${t('bp.pulse')}</label>
+        <input class="input" id="bpPulse" inputmode="numeric" maxlength="3" data-i18n-ph="bp.opt" placeholder="${t('bp.opt')}" style="margin-top:6px"></div>
+    </div>
+    <button class="btn btn-primary mt24" id="bpSave">${t('bp.save')}</button>
+    <button class="btn btn-ghost" id="bpCancel">${t('common.cancel')}</button>
+  `);
+  const root = sheet.root;
+  const num = (sel) => Number(String(root.querySelector(sel).value).replace(/\D/g, ''));
+  root.querySelector('#bpCancel').addEventListener('click', sheet.close);
+  root.querySelector('#bpSys').focus();
+  root.querySelector('#bpSave').addEventListener('click', () => {
+    const sys = num('#bpSys'), dia = num('#bpDia'), pulse = num('#bpPulse');
+    if (!(sys >= 60 && sys <= 260) || !(dia >= 30 && dia <= 200) || dia >= sys) {
+      toast(t('bp.invalid')); return;
+    }
+    addVital({ sys, dia, pulse: pulse >= 25 && pulse <= 250 ? pulse : null });
+    sheet.close();
+    renderVitals();
+    document.dispatchEvent(new CustomEvent('ca:data-changed'));
+    const cat = bpCategory(sys, dia);
+    toast(cat === 'crisis' ? t('bp.crisis.t') : t('bp.saved'), cat === 'crisis' ? 5200 : 2600);
+  });
 }
 
 /* ── add-entry bottom sheet ── */
@@ -338,6 +482,7 @@ export async function exportPdf() {
   const W = doc.internal.pageSize.getWidth();
   const M = 54;
   const es = getLang() === 'es';
+  const L2 = (k, v) => tIn(es ? 'es' : 'en', k, v);
   let y = 0;
 
   const header = () => {
@@ -384,7 +529,7 @@ export async function exportPdf() {
   const riskKeys = ['age', 'bp', 'diabetes', 'prior', 'smoke', 'afib'];
   const riskOn = riskKeys.filter((k) => s.risk && s.risk[k]);
   const riskLabel = riskOn.length
-    ? riskOn.map((k) => t('risk.' + k)).join(', ')
+    ? riskOn.map((k) => L2('risk.' + k)).join(', ')
     : (es ? 'ninguno registrado' : 'none on file');
   const patientLines = [
     `${es ? 'Nombre' : 'Name'}: ${s.name || '—'}    ${es ? 'Año de nacimiento' : 'Year of birth'}: ${s.yob || '—'}`,
@@ -452,7 +597,7 @@ export async function exportPdf() {
 
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
   for (const e of entries) {
-    const sym = e.symptoms.map((k) => t('sym.' + k)).join(', ');
+    const sym = e.symptoms.map((k) => L2('sym.' + k)).join(', ');
     const symLines = doc.splitTextToSize(sym + (e.notes ? ` — “${e.notes}”` : ''), 182);
     const rowH = Math.max(18, symLines.length * 12 + 6);
     ensureSpace(rowH + 6);
@@ -462,8 +607,8 @@ export async function exportPdf() {
     doc.text(new Date(e.ts).toLocaleString(es ? 'es-US' : 'en-US',
       { month: 'short', day: 'numeric', year: '2-digit', hour: 'numeric', minute: '2-digit' }), colX[0], y + 4, { maxWidth: 100 });
     doc.text(symLines, colX[1], y + 4);
-    doc.text(e.side && e.side !== 'na' ? t('side.' + e.side) : '—', colX[2], y + 4);
-    doc.text(t('dur.' + e.duration), colX[3], y + 4, { maxWidth: 80 });
+    doc.text(e.side && e.side !== 'na' ? L2('side.' + e.side) : '—', colX[2], y + 4);
+    doc.text(L2('dur.' + e.duration), colX[3], y + 4, { maxWidth: 80 });
     doc.text(e.resolved ? (es ? 'Sí' : 'Yes') : (es ? 'No' : 'No'), colX[4], y + 4);
 
     y += rowH;
@@ -471,7 +616,28 @@ export async function exportPdf() {
     doc.line(M - 8, y - 4, W - M + 8, y - 4);
   }
 
-  /* last screening result, if stored */
+  /* blood-pressure log — context clinicians ask for first */
+  const vitals = getVitals();
+  if (vitals.length) {
+    ensureSpace(70);
+    y += 16;
+    doc.setTextColor(10, 20, 40);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+    doc.text(es ? 'Registro de presión arterial (autoreportado)' : 'Blood-pressure log (self-reported)', M, y);
+    y += 18;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+    for (const v of vitals.slice(0, 10)) {
+      ensureSpace(16);
+      const crisis = v.sys >= 180 || v.dia >= 120;
+      doc.setTextColor(crisis ? 185 : 10, crisis ? 28 : 20, crisis ? 28 : 40);
+      doc.text(
+        `${new Date(v.ts).toLocaleString(es ? 'es-US' : 'en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`
+        + `   ${v.sys}/${v.dia} mmHg${v.pulse ? `   ${es ? 'pulso' : 'pulse'} ${v.pulse}` : ''}${crisis ? (es ? '   ← CRISIS' : '   ← CRISIS') : ''}`,
+        M, y);
+      y += 14;
+    }
+  }
+
   footer();
   doc.save(`CerebroAegis-TIA-Report-${new Date().toISOString().slice(0, 10)}.pdf`);
   toast(t('diary.pdf.done'));

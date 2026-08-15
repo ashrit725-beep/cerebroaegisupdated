@@ -63,7 +63,16 @@ export function smsHref(phone, body) {
   return isIOS ? `sms:${num}&body=${enc}` : `sms:${num}?body=${enc}`;
 }
 
-/* Render one-tap SMS buttons for each saved contact */
+/* WhatsApp deep link — the alert channel many families actually check.
+   wa.me wants an international number with no "+"; bare 10-digit numbers
+   are treated as US/CA. */
+export function whatsappHref(phone, body) {
+  let digits = (phone || '').replace(/\D/g, '');
+  if (digits.length === 10) digits = '1' + digits;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(body)}`;
+}
+
+/* Render one-tap SMS + WhatsApp buttons for each saved contact */
 export function renderSmsButtons(results, tlkwLabel) {
   const host = $('#emSmsButtons');
   host.innerHTML = '';
@@ -79,16 +88,52 @@ export function renderSmsButtons(results, tlkwLabel) {
 
   const body = buildSmsBody(results, tlkwLabel);
   for (const c of contacts) {
+    const row = document.createElement('div');
+    row.className = 'em-alert-row';
+
     const a = document.createElement('a');
-    a.className = 'btn btn-sms';
-    a.style.marginTop = '12px';
+    a.className = 'btn btn-sms grow-alert';
     a.href = smsHref(c.phone, body);
     a.appendChild(svgIcon('i-sms'));
     const span = document.createElement('span');
     span.textContent = t('em.sms.contact', { name: c.name });
     a.appendChild(span);
-    host.appendChild(a);
+
+    const w = document.createElement('a');
+    w.className = 'btn btn-sms wa-btn';
+    w.href = whatsappHref(c.phone, body);
+    w.target = '_blank';
+    w.rel = 'noopener';
+    w.setAttribute('aria-label', 'WhatsApp ' + c.name);
+    w.appendChild(svgIcon('i-wa'));
+    const wl = document.createElement('span');
+    wl.textContent = 'WhatsApp';
+    w.appendChild(wl);
+
+    row.append(a, w);
+    host.appendChild(row);
   }
+}
+
+/* ── the 911 script: the exact words to say, assembled from real data ──
+   Panic erases language. EMS needs four things: location, what's wrong,
+   time last known well, and the door. We pre-write it and can read it out. */
+export function build911Script(results, tlkwLabel, clockText) {
+  const fix = lastFix;
+  const parts = [t('script.l1')];
+  if (fix) parts.push(t('script.loc', { loc: `${fix.lat}, ${fix.lon}` }));
+  if (results) parts.push(t('script.screen', { summary: shortSummary(results, getLang()) }));
+  if (tlkwLabel && tlkwLabel !== '—') {
+    parts.push(t('script.tlkw', { tlkw: tlkwLabel + (clockText ? ` (${clockText})` : '') }));
+  }
+  parts.push(t('script.door'));
+  return parts.join(' ');
+}
+
+export function render911Script(results, tlkwLabel, clockText) {
+  const box = $('#emScriptText');
+  if (!box) return;
+  box.textContent = build911Script(results, tlkwLabel, clockText);
 }
 
 /* ── attention alarm: loud siren sweep + screen strobe + vibration ──

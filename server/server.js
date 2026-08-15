@@ -71,6 +71,8 @@ app.get('/api/health', async (req, res) => {
     whisper: OPENAI_KEY.length > 0,
     claude: ANTHROPIC_KEY.length > 0,
     networkUrl: NETWORK_URL,
+    /* a vendored face model (offline kiosk installs) — lets the client skip probing */
+    localModel: fs.existsSync(path.join(ROOT, 'public', 'vendor', 'mediapipe', 'face_landmarker.task')),
     models: {
       claude: ANTHROPIC_KEY ? CLAUDE_MODEL : null,
       transcribe: OPENAI_KEY ? WHISPER_MODEL : null,
@@ -306,6 +308,110 @@ app.post('/api/tia-report', async (req, res) => {
       narrative_en: json.narrative_en,
       narrative_es: json.narrative_es || json.narrative_en,
       patterns: Array.isArray(json.patterns) ? json.patterns.slice(0, 4) : [],
+    });
+  } catch (e) {
+    res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });
+  }
+});
+
+/* ═══ Claude — guarded stroke-education Q&A ═══ */
+const ASK_SYSTEM = `You are the stroke-education assistant inside CerebroAegis, a free stroke-screening app used by people with low health literacy. Answer ONLY questions about stroke, TIA, BE-FAST warning signs, stroke risk factors, prevention, treatment windows, recovery, and how to respond to a suspected stroke.
+
+Hard rules:
+- You are NOT a doctor. Never diagnose the person, never assess whether THEIR symptoms are a stroke, never recommend medications or doses.
+- If the question describes CURRENT symptoms in themselves or someone present (e.g., "my arm is numb right now"), do not analyze — tell them to call 911 (or local emergency services) immediately, in one short sentence, and stop.
+- If the question is not about stroke/TIA/cardiovascular risk, reply in one sentence that you can only answer stroke-related questions.
+- Plain language, 6th-grade reading level, warm but direct. 2-5 sentences, max 90 words. No markdown, no lists.
+- Answer in the language of the "lang" field: "en" English, "es" Latin-American Spanish, "fr" French.
+- End answers about warning signs or emergencies with a reminder that calling 911 fast is what saves brain.`;
+
+app.post('/api/ask', async (req, res) => {
+  if (!ANTHROPIC_KEY) return res.status(503).json({ error: 'Claude key not configured on server.' });
+  const { question, lang } = req.body || {};
+  const q = String(question || '').trim();
+  if (q.length < 3) return res.status(400).json({ error: 'Ask a question first.' });
+  try {
+    const answer = await askClaude(
+      ASK_SYSTEM,
+      JSON.stringify({ lang: ['es', 'fr'].includes(lang) ? lang : 'en', question: q.slice(0, 400) }),
+      300,
+    );
+    if (!answer || !answer.trim()) return res.status(502).json({ error: 'Empty AI response.' });
+    res.json({ answer: answer.trim().slice(0, 900) });
+  } catch (e) {
+    res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });
+  }
+});
+
+/* ═══ Claude — blood-pressure trend insights (descriptive, never prescriptive) ═══ */
+const BP_SYSTEM = `You are the blood-pressure insight engine inside CerebroAegis, a free stroke-prevention app. You receive a person's self-logged BP readings and describe the trend in plain, warm, 6th-grade language.
+
+Hard rules:
+- Purely descriptive + motivational. NEVER diagnose, never mention medications or doses, never set personal targets — say "your clinic can confirm your goal".
+- If any reading is ≥180 systolic or ≥120 diastolic, the first insight must say a reading that high needs emergency care the moment it happens.
+- 2-3 short insights (≤ 22 words each) + 1 encouragement line (≤ 18 words).
+- Respond in the language of "lang": en / es / fr.
+
+Respond ONLY valid JSON: {"insights":["...","..."],"encouragement":"..."}`;
+
+app.post('/api/bp-insights', async (req, res) => {
+  if (!ANTHROPIC_KEY) return res.status(503).json({ error: 'Claude key not configured on server.' });
+  const { readings, lang } = req.body || {};
+  if (!Array.isArray(readings) || readings.length < 3) {
+    return res.status(400).json({ error: 'Need at least 3 readings.' });
+  }
+  try {
+    const text = await askClaude(
+      BP_SYSTEM,
+      JSON.stringify({
+        lang: ['es', 'fr'].includes(lang) ? lang : 'en',
+        readings: readings.slice(0, 60).map((r) => ({
+          date: new Date(r.ts).toISOString().slice(0, 10), sys: r.sys, dia: r.dia, pulse: r.pulse || null,
+        })),
+      }),
+      400,
+    );
+    const json = extractJson(text);
+    if (!json || !Array.isArray(json.insights)) return res.status(502).json({ error: 'Bad AI response shape.' });
+    res.json({
+      insights: json.insights.slice(0, 3).map((s) => String(s).slice(0, 200)),
+      encouragement: String(json.encouragement || '').slice(0, 160),
+    });
+  } catch (e) {
+    res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });
+  }
+});
+
+/* ═══ Claude — prevention coach (one focus, embedded in the prevention PDF) ═══ */
+const COACH_SYSTEM = `You are the prevention coach inside CerebroAegis, a free stroke-prevention app. From a person's risk factors and recent BP readings, choose the SINGLE highest-impact focus for the next month.
+
+Hard rules:
+- Lifestyle and adherence focus only. Never name medications or doses; "take prescribed medication consistently" is allowed. Never diagnose.
+- steps = exactly 3 concrete, free, doable-this-week actions (≤ 14 words each).
+- Respond in the language of "lang": en / es / fr.
+
+Respond ONLY valid JSON: {"focus":"...","why":"...","steps":["...","...","..."]}
+focus ≤ 8 words; why ≤ 30 words.`;
+
+app.post('/api/prevent-coach', async (req, res) => {
+  if (!ANTHROPIC_KEY) return res.status(503).json({ error: 'Claude key not configured on server.' });
+  const { riskFactors, readings, lang } = req.body || {};
+  try {
+    const text = await askClaude(
+      COACH_SYSTEM,
+      JSON.stringify({
+        lang: ['es', 'fr'].includes(lang) ? lang : 'en',
+        riskFactors: Array.isArray(riskFactors) ? riskFactors.slice(0, 8) : [],
+        readings: Array.isArray(readings) ? readings.slice(0, 20) : [],
+      }),
+      400,
+    );
+    const json = extractJson(text);
+    if (!json || !json.focus || !Array.isArray(json.steps)) return res.status(502).json({ error: 'Bad AI response shape.' });
+    res.json({
+      focus: String(json.focus).slice(0, 80),
+      why: String(json.why || '').slice(0, 240),
+      steps: json.steps.slice(0, 3).map((s) => String(s).slice(0, 120)),
     });
   } catch (e) {
     res.status(e.status || 504).json({ error: e.message || 'Claude request failed.' });

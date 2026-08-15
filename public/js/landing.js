@@ -20,16 +20,92 @@ document.addEventListener('DOMContentLoaded', () => {
     syncLangLabel();
   });
 
-  /* scroll-triggered reveals (respects prefers-reduced-motion via CSS) */
+  /* scroll-triggered reveals with per-row stagger (reduced-motion safe via CSS) */
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
     }
   }, { threshold: 0.14 });
+  document.querySelectorAll('.bento, .steps, .bf-row, .shots-row, .road-grid, .founders, .faq-list').forEach((grid) => {
+    [...grid.children].forEach((el, i) => { el.style.transitionDelay = `${Math.min(i * 70, 420)}ms`; });
+  });
   document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+  /* thin scroll-progress bar */
+  const prog = document.createElement('div');
+  prog.className = 'scroll-progress';
+  document.body.appendChild(prog);
+  const paintProg = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    prog.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
+  };
+  window.addEventListener('scroll', paintProg, { passive: true });
+  paintProg();
+
+  /* stat numerals count up the first time they scroll into view */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const statIo = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      statIo.unobserve(e.target);
+      const b = e.target;
+      const final = b.textContent;
+      const m = final.match(/^([$]?)(\d+(?:\.\d+)?)(.*)$/);
+      if (!m || reduce) continue;
+      const [, pre, numStr, suf] = m;
+      const target = parseFloat(numStr);
+      const dec = numStr.includes('.') ? 1 : 0;
+      const t0 = performance.now();
+      const DUR = 900;
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / DUR);
+        const eased = 1 - Math.pow(1 - p, 3);
+        b.textContent = pre + (target * eased).toFixed(dec) + suf;
+        if (p < 1) requestAnimationFrame(tick);
+        else b.textContent = final;
+      };
+      requestAnimationFrame(tick);
+    }
+  }, { threshold: 0.6 });
+  document.querySelectorAll('.stat-l b').forEach((b) => statIo.observe(b));
+
+  /* gentle pointer parallax on the hero phone (desktop, fine pointers only) */
+  const phone = document.querySelector('.phone');
+  if (phone && matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
+    const hero = document.querySelector('.hero');
+    let raf = null;
+    hero.addEventListener('mousemove', (ev) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = null;
+        const r = hero.getBoundingClientRect();
+        const dx = (ev.clientX - r.left) / r.width - 0.5;
+        const dy = (ev.clientY - r.top) / r.height - 0.5;
+        phone.style.setProperty('--px', (dx * 7).toFixed(2) + 'deg');
+        phone.style.setProperty('--py', (dy * -5).toFixed(2) + 'deg');
+      });
+    });
+    hero.addEventListener('mouseleave', () => {
+      phone.style.setProperty('--px', '0deg');
+      phone.style.setProperty('--py', '0deg');
+    });
+  }
 
   renderHeroQr();
   initReviews();
+
+  /* sticky CTA appears once the hero's own buttons scroll away */
+  const sticky = document.getElementById('stickyCta');
+  if (sticky) {
+    let shown = false;
+    const onScroll = () => {
+      const show = window.scrollY > 640;
+      if (show !== shown) { shown = show; sticky.hidden = !show; }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 });
 
 /* ── real reviews: fetch approved, submit new (moderated server-side) ── */

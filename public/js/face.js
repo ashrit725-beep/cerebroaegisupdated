@@ -8,6 +8,7 @@
 
 import { t, getLang, VOICE } from './i18n.js';
 import { $, speak, vibrate } from './ui.js';
+import { getCapabilities } from './api.js';
 
 /* MediaPipe canonical FaceMesh indices */
 const IDX = {
@@ -45,10 +46,15 @@ let landmarker = null;
 let visionModule = null;
 
 async function resolveModelUrl() {
+  /* The server advertises whether a vendored model file exists (health.localModel),
+     so the common case never fires a probing request (→ no 404 console noise).
+     If the flag says yes — or we can't reach the server — verify with a HEAD
+     check and only trust a real binary (the SPA catch-all serves HTML). */
+  const caps = getCapabilities();
+  if (caps.online && caps.localModel !== true) return MODEL_CDN;
   try {
     const head = await fetch(MODEL_LOCAL, { method: 'HEAD' });
     const type = (head.headers.get('content-type') || '').toLowerCase();
-    /* the SPA catch-all answers 200/HTML for missing files — only trust a real binary */
     if (head.ok && !type.includes('text/html')) return MODEL_LOCAL;
   } catch { /* not bundled */ }
   return MODEL_CDN;

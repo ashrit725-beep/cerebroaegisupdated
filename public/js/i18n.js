@@ -1,18 +1,31 @@
-/* CerebroAegis — bilingual string system (EN/ES) */
+/* CerebroAegis — multilingual string system.
+   EN/ES live as pairs in STRINGS below; additional languages are overlay
+   dictionaries (js/lang/*.js) that fall back to English key-by-key, so a
+   partial translation can never break the UI. */
+
+import FR from './lang/fr.js';
+
+export const LANGS = [
+  { code: 'en', label: 'English' },
+  { code: 'es', label: 'Español' },
+  { code: 'fr', label: 'Français' },
+];
+
+const OVERLAYS = { fr: FR };
 
 const STRINGS = {
   /* chips */
-  'chip.ai.on':        ['AI connected', 'IA conectada'],
-  'chip.ai.off':       ['AI offline — on-device mode', 'IA sin conexión — modo local'],
+  'chip.ai.on':        ['Smart summaries on', 'Resúmenes inteligentes activados'],
+  'chip.ai.off':       ['Smart summaries off — every check still works', 'Resúmenes inteligentes apagados — todas las pruebas funcionan'],
   'chip.offline.yes':  ['Works offline ✓', 'Funciona sin internet ✓'],
   'chip.offline.no':   ['Preparing offline mode…', 'Preparando modo sin internet…'],
 
   /* home */
-  'home.title':        ['Every minute, 1.9 million neurons.', 'Cada minuto, 1.9 millones de neuronas.'],
-  'home.sub':          ['Free 2-minute stroke screening built for every community. No account. Works offline.',
-                        'Evaluación gratuita de derrame cerebral en 2 minutos, para toda la comunidad. Sin cuenta. Funciona sin internet.'],
-  'home.start':        ['Start Stroke Screening', 'Iniciar evaluación de derrame'],
-  'home.emergency':    ['Symptoms now — Emergency', 'Síntomas ahora — Emergencia'],
+  'home.title':        ['Check for stroke signs in 2 minutes.', 'Detecte señales de derrame en 2 minutos.'],
+  'home.sub':          ['This app guides you through simple tests a doctor would do. Free, private, works without internet.',
+                        'Esta app le guía por pruebas sencillas como las de un médico. Gratis, privada, funciona sin internet.'],
+  'home.start':        ['Start the 2-minute check', 'Comenzar la prueba de 2 minutos'],
+  'home.emergency':    ['I have symptoms RIGHT NOW', 'Tengo síntomas AHORA MISMO'],
   'home.f.diary':      ['TIA Diary', 'Diario de AIT'],
   'home.f.diary.s':    ['Log warning episodes & export a clinician PDF', 'Registre episodios y exporte un PDF para su médico'],
   'home.f.learn':      ['Learn the Signs', 'Conozca las señales'],
@@ -25,7 +38,7 @@ const STRINGS = {
                         'CerebroAegis es una ayuda de detección, no un dispositivo médico ni un diagnóstico. Si sospecha un derrame, llame al 911 de inmediato — no espere los resultados de la app.'],
 
   /* screening shell */
-  'scr.title':         ['F.A.S.T. Screening', 'Evaluación F.A.S.T.'],
+  'scr.title':         ['BE-FAST Screening', 'Evaluación BE-FAST'],
   'scr.skip':          ['Emergency ›', 'Emergencia ›'],
   'scr.step.start':    ['Start', 'Inicio'],
   'scr.step.face':     ['Face', 'Cara'],
@@ -40,8 +53,9 @@ const STRINGS = {
   'scr.tlkw.3to45h':   ['3 – 4.5 hours', '3 – 4.5 horas'],
   'scr.tlkw.gt45h':    ['Over 4.5 hours', 'Más de 4.5 horas'],
   'scr.tlkw.unknown':  ['Not sure / woke up with it', 'No sé / despertó así'],
-  'scr.begin':         ['Begin the 3 tests', 'Comenzar las 3 pruebas'],
-  'scr.begin.hint':    ['Face → Arms → Speech · about 2 minutes', 'Cara → Brazos → Habla · unos 2 minutos'],
+  'scr.begin':         ['Begin the tests', 'Comenzar las pruebas'],
+  'scr.begin.hint':    ['Face → Arms → Speech → Balance → Eyes · 2–3 minutes, every test skippable',
+                        'Cara → Brazos → Habla → Equilibrio → Ojos · 2–3 minutos, toda prueba se puede omitir'],
 
   /* face test */
   'face.pill.setup':   ['Camera setup', 'Preparando cámara'],
@@ -120,8 +134,8 @@ const STRINGS = {
   'res.v.caution.s':   ['Results are not clearly normal. Repeat the screening and watch symptoms closely. When in doubt, call 911.',
                         'Los resultados no son claramente normales. Repita la evaluación y vigile los síntomas. Ante la duda, llame al 911.'],
   'res.v.clear.t':     ['No impairment detected', 'No se detectó deterioro'],
-  'res.v.clear.s':     ['This screening found no F.A.S.T. signs right now. It cannot rule out a stroke — if symptoms appear or return, call 911.',
-                        'Esta evaluación no encontró señales F.A.S.T. ahora. No descarta un derrame — si aparecen síntomas, llame al 911.'],
+  'res.v.clear.s':     ['This screening found no BE-FAST signs right now. It cannot rule out a stroke — if symptoms appear or return, call 911.',
+                        'Esta evaluación no encontró señales BE-FAST ahora. No descarta un derrame — si aparecen síntomas, llame al 911.'],
   'res.line.face':     ['Face symmetry', 'Simetría facial'],
   'res.line.arm':      ['Arm drift', 'Caída del brazo'],
   'res.line.speech':   ['Speech clarity', 'Claridad del habla'],
@@ -211,7 +225,7 @@ const STRINGS = {
   /* settings */
   'set.title':         ['Settings', 'Ajustes'],
   'set.lang':          ['Language / Idioma', 'Idioma / Language'],
-  'set.lang.s':        ['English · Español', 'Español · English'],
+  'set.lang.s':        ['English · Español · Français', 'Español · English · Français'],
   'set.bigtext':       ['Extra-large text', 'Texto extra grande'],
   'set.bigtext.s':     ['Boost text size app-wide', 'Aumenta el tamaño del texto en toda la app'],
   'set.voice':         ['Voice guidance', 'Guía por voz'],
@@ -237,9 +251,11 @@ const STRINGS = {
   /* emergency */
   'em.title':          ['Possible stroke — act NOW', 'Posible derrame — actúe YA'],
   'em.sub':            ['Every minute matters. Call emergency services first.', 'Cada minuto cuenta. Llame primero a emergencias.'],
-  'em.call':           ['CALL 911', 'LLAMAR AL 911'],
+  'em.call':           ['CALL {num}', 'LLAMAR AL {num}'],
+  'set.emnum':         ['Emergency number', 'Número de emergencia'],
+  'set.emnum.s':       ['911 Americas · 112 Europe · 999 UK · 000 Australia', '911 América · 112 Europa · 999 R.U. · 000 Australia'],
   'em.loc':            ['Your location', 'Su ubicación'],
-  'em.loc.wait':       ['Getting GPS fix…', 'Obteniendo señal GPS…'],
+  'em.loc.wait':       ['Finding your location…', 'Buscando su ubicación…'],
   'em.loc.fail':       ['GPS unavailable — tell EMS your street address', 'GPS no disponible — diga su dirección a la ambulancia'],
   'em.copy':           ['Copy', 'Copiar'],
   'em.copied':         ['Location copied', 'Ubicación copiada'],
@@ -252,8 +268,8 @@ const STRINGS = {
   'em.sms.contact':    ['Text {name} my location', 'Enviar mi ubicación a {name}'],
   'em.sms.none':       ['Add emergency contacts in Settings for one-tap family alerts.',
                         'Agregue contactos de emergencia en Ajustes para alertar a su familia con un toque.'],
-  'em.sms.body':       ['EMERGENCY - possible stroke. F.A.S.T. screening: {results}. Last seen well: {tlkw}. My location: {loc} {map}. Sent by CerebroAegis.',
-                        'EMERGENCIA - posible derrame cerebral. Evaluación F.A.S.T.: {results}. Última vez bien: {tlkw}. Mi ubicación: {loc} {map}. Enviado por CerebroAegis.'],
+  'em.sms.body':       ['EMERGENCY - possible stroke. BE-FAST screen: {results}. Last seen well: {tlkw}. My location: {loc} {map}. Sent by CerebroAegis.',
+                        'EMERGENCIA - posible derrame cerebral. Evaluación BE-FAST: {results}. Última vez bien: {tlkw}. Mi ubicación: {loc} {map}. Enviado por CerebroAegis.'],
 
   /* greeting */
   'home.greet.m':      ['Good morning', 'Buenos días'],
@@ -307,14 +323,14 @@ const STRINGS = {
   'ld.h1.a':           ['Spot a stroke in ', 'Detecte un derrame en '],
   'ld.h1.b':           ['minutes', 'minutos'],
   'ld.h1.c':           [', not hours.', ', no en horas.'],
-  'ld.sub':            ['Your camera reads face symmetry. Motion sensors catch arm drift. AI listens for slurred speech. And if danger shows up, 911 and your family are one tap away.',
-                        'Su cámara lee la simetría facial. Los sensores detectan la caída del brazo. La IA escucha el habla arrastrada. Y si aparece el peligro, el 911 y su familia están a un toque.'],
+  'ld.sub':            ['The full BE-FAST protocol on any phone: balance, eyes, face, arms and speech — each a real sensor test — plus a live symptom clock. If danger shows up, 911 and your family are one tap away.',
+                        'El protocolo BE-FAST completo en cualquier teléfono: equilibrio, ojos, cara, brazos y habla — cada uno con un sensor real — más un reloj de síntomas en vivo. Si aparece el peligro, el 911 y su familia están a un toque.'],
   'ld.cta.open':       ['Open the App', 'Abrir la App'],
   'ld.cta.signup':     ['Create free account', 'Crear cuenta gratis'],
-  'ld.cta.note':       ['No account needed to screen · English & Español · No downloads',
-                        'No necesita cuenta para evaluar · English y Español · Sin descargas'],
+  'ld.cta.note':       ['No account needed · English, Español & Français · Setting it up for a parent? The 5-minute family setup is inside.',
+                        'Sin cuenta · English, Español y Français · ¿Lo prepara para su padre o madre? Adentro hay una guía familiar de 5 minutos.'],
   'ld.stat1':          ['neurons lost per untreated minute', 'neuronas perdidas por minuto sin tratar'],
-  'ld.stat2':          ['to complete a full screening', 'para completar la evaluación'],
+  'ld.stat2':          ['sensor tests in one BE-FAST screen', 'pruebas con sensores en una evaluación BE-FAST'],
   'ld.stat3':          ['cost — free forever', 'costo — gratis para siempre'],
   'ld.stat4':          ['languages, built in', 'idiomas incluidos'],
   'ld.feat.k':         ['The screener', 'El evaluador'],
@@ -336,16 +352,25 @@ const STRINGS = {
   'ld.b5.t':           ['Works with zero bars', 'Funciona sin señal'],
   'ld.b5.p':           ['The entire screener — AI models included — installs to your phone and runs in dead zones with no cell service.',
                         'Todo el evaluador — modelos de IA incluidos — se instala en su teléfono y funciona en zonas sin señal.'],
-  'ld.b6.t':           ['TIA diary → clinician PDF', 'Diario de AIT → PDF para el médico'],
-  'ld.b6.p':           ['Mini-strokes vanish, then strike back within days. Log every episode in seconds and hand your clinician a clean, Claude-summarized PDF report before the big one hits.',
-                        'Los mini-derrames desaparecen y regresan en días. Registre cada episodio en segundos y entregue a su médico un informe PDF resumido por Claude antes del derrame grande.'],
+  'ld.b6.t':           ['TIA diary + BP log → clinician PDF', 'Diario de AIT + presión → PDF para el médico'],
+  'ld.b6.p':           ['Mini-strokes vanish, then strike back within days. Log episodes and blood-pressure readings in seconds — and hand your clinician one clean, Claude-summarized PDF before the big one hits.',
+                        'Los mini-derrames desaparecen y regresan en días. Registre episodios y lecturas de presión en segundos — y entregue a su médico un informe PDF resumido por Claude antes del derrame grande.'],
+  'ld.b8.t':           ['Tap-to-speak board', 'Tablero de tocar y hablar'],
+  'ld.b8.p':           ['Aphasia steals words while understanding stays. Twelve giant tiles speak the essentials out loud — "CALL 911", "I understand you" — in either language.',
+                        'La afasia roba las palabras aunque se siga entendiendo todo. Doce botones gigantes dicen lo esencial en voz alta — "LLAME AL 911", "Le entiendo" — en ambos idiomas.'],
+  'ld.b9.t':           ['The symptom clock', 'El reloj de síntomas'],
+  'ld.b9.p':           ['"When did it start?" decides everything in stroke care. CerebroAegis tracks time-last-seen-well live against the 4.5-hour treatment window — on screen, in the SMS, on the PDF.',
+                        '"¿Cuándo empezó?" lo decide todo en un derrame. CerebroAegis sigue en vivo la última vez visto bien contra la ventana de tratamiento de 4.5 horas — en pantalla, en el SMS y en el PDF.'],
+  'ld.b10.t':          ['Ask Claude, plainly', 'Pregúntele a Claude, en claro'],
+  'ld.b10.p':          ['A guarded stroke educator: plain-language answers about signs, prevention, and recovery. It refuses to diagnose — and always points emergencies to 911.',
+                        'Un educador con límites estrictos: respuestas claras sobre señales, prevención y recuperación. Se niega a diagnosticar — y siempre dirige las emergencias al 911.'],
   'ld.b7.t':           ['Private by design', 'Privado por diseño'],
   'ld.b7.p':           ['No tracking, no ads. Health data stays on your device unless you choose to back it up or share it.',
                         'Sin rastreo ni anuncios. Sus datos de salud se quedan en su dispositivo salvo que decida respaldarlos o compartirlos.'],
-  'ld.how.k':          ['Two minutes', 'Dos minutos'],
-  'ld.how.t':          ['Three tests. <em>One verdict.</em>', 'Tres pruebas. <em>Un veredicto.</em>'],
-  'ld.how.p':          ['Guided by voice, in your language, with tap targets built for every age.',
-                        'Guiado por voz, en su idioma, con botones diseñados para todas las edades.'],
+  'ld.how.k':          ['A few minutes', 'Unos minutos'],
+  'ld.how.t':          ['Five checks. <em>One verdict.</em>', 'Cinco pruebas. <em>Un veredicto.</em>'],
+  'ld.how.p':          ['Guided by voice, in your language, with tap targets built for every age. Every check has a caregiver fallback — and every check is skippable.',
+                        'Guiado por voz, en su idioma, con botones para todas las edades. Cada prueba tiene un modo observador — y toda prueba se puede omitir.'],
   'ld.s1.t':           ['Smile at the camera', 'Sonría a la cámara'],
   'ld.s1.p':           ['A guided rest-then-smile sequence measures facial symmetry in seconds.',
                         'Una secuencia guiada de reposo y sonrisa mide la simetría facial en segundos.'],
@@ -353,8 +378,14 @@ const STRINGS = {
   'ld.s2.p':           ['Phone on palm, eyes closed, 10 seconds per arm. Sensors catch what eyes miss.',
                         'Teléfono en la palma, ojos cerrados, 10 segundos por brazo. Los sensores ven lo que los ojos no.'],
   'ld.s3.t':           ['Read one sentence', 'Lea una frase'],
-  'ld.s3.p':           ['AI listens for slurring and missing words — then you get a clear verdict and next steps.',
-                        'La IA detecta arrastre y palabras perdidas — y usted recibe un veredicto claro y los pasos a seguir.'],
+  'ld.s3.p':           ['AI listens for slurring and missing words in your own language.',
+                        'La IA detecta arrastre y palabras perdidas en su propio idioma.'],
+  'ld.s4.t':           ['Stand still', 'Quédese quieto'],
+  'ld.s4.p':           ["Phone to your chest for 10 seconds — the accelerometer measures sway a person can't see.",
+                        'Teléfono al pecho por 10 segundos — el acelerómetro mide un balanceo que el ojo no ve.'],
+  'ld.s5.t':           ['Catch the dots', 'Atrape los puntos'],
+  'ld.s5.p':           ['Eyes on the cross, tap each flash. Missing one side is the vision sign strokes love to hide.',
+                        'Vista en la cruz, toque cada destello. No ver un lado es la señal visual que el derrame esconde.'],
   'ld.band.t':         ['Think it\'s a stroke right now?', '¿Cree que es un derrame ahora mismo?'],
   'ld.band.p':         ['Don\'t wait for any app — call 911 first. CerebroAegis can then send your GPS location and screening profile to family in one tap.',
                         'No espere por ninguna app — llame al 911 primero. Luego CerebroAegis puede enviar su ubicación GPS y su perfil a su familia con un toque.'],
@@ -392,7 +423,7 @@ const STRINGS = {
 
   /* results next-steps checklist */
   'res.next.t':        ['Do these now, in order', 'Haga esto ahora, en orden'],
-  'res.next.1':        ['Call 911 — say "possible stroke" and your address', 'Llame al 911 — diga "posible derrame" y su dirección'],
+  'res.next.1':        ['Call {num} — say "possible stroke" and your address', 'Llame al {num} — diga "posible derrame" y su dirección'],
   'res.next.2':        ['Unlock the front door for EMS', 'Abra la puerta para la ambulancia'],
   'res.next.3':        ['Sit or lie down — no food, drink, or medicine', 'Siéntese o recuéstese — sin comida, bebida ni medicinas'],
   'res.next.4':        ['Have the Medical ID ready to show', 'Tenga lista la identificación médica para mostrar'],
@@ -447,9 +478,42 @@ const STRINGS = {
   'inst.btn':          ['Install app', 'Instalar la app'],
   'inst.ios':          ['On iPhone: tap Share, then "Add to Home Screen."', 'En iPhone: toque Compartir y luego "Agregar a inicio".'],
 
+  /* landing: ticker + roadmap */
+  'ld.mq.1':           ['Free forever', 'Gratis para siempre'],
+  'ld.mq.2':           ['Works with zero bars', 'Funciona sin señal'],
+  'ld.mq.3':           ['English · Español · Français', 'English · Español · Français'],
+  'ld.mq.4':           ['Full BE-FAST protocol', 'Protocolo BE-FAST completo'],
+  'ld.mq.5':           ['No ads. No tracking. Ever.', 'Sin anuncios. Sin rastreo. Nunca.'],
+  'ld.road.t':         ['Built in the open. <em>More on the way.</em>', 'Construido a la vista. <em>Viene más.</em>'],
+
+  /* landing: BE-FAST strip */
+  'ld.bf.k':           ['Why BE-FAST', 'Por qué BE-FAST'],
+  'ld.bf.t':           ["Most apps stop at FAST. <em>Strokes don't.</em>", 'La mayoría se queda en FAST. <em>El derrame no.</em>'],
+  'ld.bf.p':           ['Posterior strokes announce themselves through balance and vision — and classic F.A.S.T. misses them. CerebroAegis screens all six letters, each with a real sensor test and a caregiver fallback.',
+                        'Los derrames posteriores se anuncian por el equilibrio y la visión — y el F.A.S.T. clásico los pasa por alto. CerebroAegis evalúa las seis letras, cada una con un sensor real y un modo observador.'],
+  'ld.bf.b':           ['Balance', 'Equilibrio'],
+  'ld.bf.b.s':         ['Accelerometer sway check', 'Balanceo por acelerómetro'],
+  'ld.bf.e':           ['Eyes', 'Ojos'],
+  'ld.bf.e.s':         ['Visual-field dot test', 'Prueba de campo visual'],
+  'ld.bf.f':           ['Face', 'Cara'],
+  'ld.bf.f.s':         ['478-landmark camera AI', 'IA de cámara con 478 puntos'],
+  'ld.bf.a':           ['Arms', 'Brazos'],
+  'ld.bf.a.s':         ['Gyroscope drift test', 'Deriva por giroscopio'],
+  'ld.bf.s':           ['Speech', 'Habla'],
+  'ld.bf.s.s':         ['Whisper AI + on-device DSP', 'Whisper AI + análisis local'],
+  'ld.bf.t2':          ['Time', 'Tiempo'],
+  'ld.bf.t2.s':        ['Live symptom clock vs the 4.5 h window', 'Reloj de síntomas vs la ventana de 4.5 h'],
+
   /* landing: screens strip + FAQ */
   'ld.shots.k':        ['Real screens', 'Pantallas reales'],
-  'ld.shots.t':        ['See it in action', 'Véalo en acción'],
+  'ld.shots.t':        ['See it <em>in action</em>', 'Véalo <em>en acción</em>'],
+  'ld.shots.p':        ["Untouched screenshots, captured from the app you're about to open.",
+                        'Capturas sin retoques, tomadas de la misma app que está por abrir.'],
+  'ld.cap.results':    ['The verdict + symptom clock', 'El veredicto + reloj de síntomas'],
+  'ld.cap.emergency':  ['One-touch 911 relay', 'Alerta 911 de un toque'],
+  'ld.cap.eyes':       ['The eyes test', 'La prueba de ojos'],
+  'ld.cap.bp':         ['BP log & trend', 'Registro de presión'],
+  'ld.cap.board':      ['Tap-to-speak board', 'Tablero de tocar y hablar'],
   'ld.faq.k':          ['Questions', 'Preguntas'],
   'ld.faq.t':          ['Fair questions, straight answers', 'Preguntas justas, respuestas claras'],
   'ld.faq.q1':         ['Is this a medical device?', '¿Es un dispositivo médico?'],
@@ -465,8 +529,11 @@ const STRINGS = {
   'ld.faq.a4':         ['Anyone — but especially communities far from stroke centers: rural families, elderly people living alone, caregivers, and Spanish-speaking households. Big buttons, voice guidance, two languages.',
                         'Para todos — pero especialmente comunidades lejos de centros de derrames: familias rurales, personas mayores que viven solas, cuidadores y hogares hispanohablantes. Botones grandes, guía por voz, dos idiomas.'],
   'ld.faq.q5':         ['What does it cost?', '¿Cuánto cuesta?'],
-  'ld.faq.a5':         ['Nothing, forever. CerebroAegis is a nonprofit project by two students who believe your zip code shouldn\'t decide whether you survive a stroke.',
-                        'Nada, para siempre. CerebroAegis es un proyecto sin fines de lucro de dos estudiantes que creen que su código postal no debe decidir si sobrevive a un derrame.'],
+  'ld.faq.a5':         ['Nothing, forever. CerebroAegis is a nonprofit project by three students who believe your zip code shouldn\'t decide whether you survive a stroke.',
+                        'Nada, para siempre. CerebroAegis es un proyecto sin fines de lucro de tres estudiantes que creen que su código postal no debe decidir si sobrevive a un derrame.'],
+  'ld.faq.q6':         ['Why BE-FAST instead of FAST?', '¿Por qué BE-FAST y no FAST?'],
+  'ld.faq.a6':         ['FAST covers Face, Arms, Speech, Time — but strokes in the back of the brain often start with sudden Balance loss or Eye/vision changes instead. BE-FAST adds those two letters. CerebroAegis gives each one a real sensor test: an accelerometer sway check and an on-screen visual-field check.',
+                        'FAST cubre cara, brazos, habla y tiempo — pero los derrames en la parte posterior del cerebro suelen empezar con pérdida súbita de equilibrio o cambios de visión. BE-FAST agrega esas dos letras. CerebroAegis les da a cada una una prueba real: balanceo por acelerómetro y campo visual en pantalla.'],
 
   /* readiness */
   'ready.t':           ['Family readiness', 'Preparación familiar'],
@@ -504,8 +571,8 @@ const STRINGS = {
   'res.pdf':           ['Download results PDF', 'Descargar PDF de resultados'],
   'res.pdf.done':      ['Results PDF downloaded', 'PDF de resultados descargado'],
   'res.sms':           ['Text the result to family', 'Enviar el resultado a la familia'],
-  'res.sms.body.clear':['{name} ran a CerebroAegis stroke screen: no F.A.S.T. signs right now ({summary}). Staying alert.',
-                        '{name} hizo una evaluación CerebroAegis: sin señales F.A.S.T. por ahora ({summary}). Seguimos atentos.'],
+  'res.sms.body.clear':['{name} ran a CerebroAegis stroke screen: no BE-FAST signs right now ({summary}). Staying alert.',
+                        '{name} hizo una evaluación CerebroAegis: sin señales BE-FAST por ahora ({summary}). Seguimos atentos.'],
   'res.sms.body.bad':  ['{name} ran a CerebroAegis stroke screen: CONCERNING result ({summary}). Please call or come now.',
                         '{name} hizo una evaluación CerebroAegis: resultado PREOCUPANTE ({summary}). Llame o venga ahora.'],
   'res.cal':           ['Add "see a doctor" reminder', 'Agregar recordatorio "ver al médico"'],
@@ -610,9 +677,9 @@ const STRINGS = {
   'tab.settings':      ['Settings', 'Ajustes'],
 
   /* onboarding */
-  'ob.1.t':            ['A stroke screener in your pocket', 'Un detector de derrames en su bolsillo'],
-  'ob.1.s':            ['Three quick tests — face, arms, speech — guided by voice, in your language. About 2 minutes.',
-                        'Tres pruebas rápidas — cara, brazos, habla — guiadas por voz, en su idioma. Unos 2 minutos.'],
+  'ob.1.t':            ['This app checks for signs of a stroke', 'Esta app busca señales de un derrame cerebral'],
+  'ob.1.s':            ['The full BE-FAST protocol — face, arms, speech, balance, eyes — guided by voice, in your language. A few minutes, every test skippable.',
+                        'El protocolo BE-FAST completo — cara, brazos, habla, equilibrio, ojos — guiado por voz, en su idioma. Unos minutos, toda prueba se puede omitir.'],
   'ob.2.t':            ['Built to be trusted', 'Hecho para ganar su confianza'],
   'ob.2.a':            ['Works with no internet — even in dead zones', 'Funciona sin internet — incluso sin señal'],
   'ob.2.b':            ['Your health data stays on this device', 'Sus datos de salud se quedan en este dispositivo'],
@@ -646,6 +713,209 @@ const STRINGS = {
                         'CerebroAegis es una ayuda gratuita de detección creada para ayudarle a actuar rápido — no es un dispositivo médico y no puede diagnosticar ni descartar un derrame. Los resultados nunca reemplazan a los servicios de emergencia ni a un médico. Si usted o alguien cerca puede estar sufriendo un derrame, llame primero al 911. Sus datos permanecen en este dispositivo salvo que decida compartirlos.'],
   'dm.accept':         ['I understand', 'Entiendo'],
 
+  /* BE-FAST: balance test */
+  'scr.step.balance':  ['Balance', 'Equilibrio'],
+  'scr.step.eyes':     ['Eyes', 'Ojos'],
+  'scr.skiptest':      ['Skip this test', 'Omitir esta prueba'],
+  'bal.intro.title':   ['Balance check', 'Prueba de equilibrio'],
+  'bal.intro.body':    ['Stand near a wall or sturdy chair. Hold the phone flat against your chest, feet together, and stand as still as you can for 10 seconds. The motion sensor measures sway.',
+                        'Párese cerca de una pared o silla firme. Sostenga el teléfono plano contra su pecho, junte los pies y quédese lo más quieto posible por 10 segundos. El sensor mide el balanceo.'],
+  'bal.start':         ['Start balance check', 'Iniciar prueba de equilibrio'],
+  'bal.cant':          ["Suddenly too dizzy / can't stand — mark it", 'Mareo súbito / no puede pararse — márquelo'],
+  'bal.noSensor':      ['No sensors? Observe instead', '¿Sin sensores? Observe en su lugar'],
+  'bal.get':           ['Phone against your chest — hold still', 'Teléfono contra el pecho — quédese quieto'],
+  'bal.hold':          ['Feet together, stand tall, stay still…', 'Pies juntos, erguido, sin moverse…'],
+  'bal.done':          ['Balance check complete ✓', 'Prueba de equilibrio completa ✓'],
+  'bal.err':           ['Motion sensors are not available on this device. Use observer mode.',
+                        'Este dispositivo no tiene sensores de movimiento. Use el modo observador.'],
+  'bal.obs.q':         ['Ask them to stand with feet together and arms crossed for 10 seconds — stay close. Do they sway heavily, grab for support, or lean to one side?',
+                        'Pídale que se pare con los pies juntos y brazos cruzados por 10 segundos — quédese cerca. ¿Se balancea mucho, se agarra de algo o se inclina a un lado?'],
+
+  /* BE-FAST: eyes test */
+  'eye.intro.body':    ["Hold the phone at arm's length. Keep your eyes ON the center cross — when a dot flashes anywhere, tap the screen right away.",
+                        'Sostenga el teléfono con el brazo estirado. Mantenga la vista EN la cruz del centro — cuando un punto aparezca, toque la pantalla de inmediato.'],
+  'eye.start':         ['Start eyes check', 'Iniciar prueba de ojos'],
+  'eye.noScreen':      ["Can't tap? Answer instead", '¿No puede tocar? Responda en su lugar'],
+  'eye.fixate':        ['Eyes on the cross. Tap when a dot appears.', 'Vista en la cruz. Toque cuando aparezca un punto.'],
+  'eye.done':          ['Eyes check complete ✓', 'Prueba de ojos completa ✓'],
+  'eye.dv.q':          ['All dots seen ✓ — one last check: any sudden double vision, blur, or lost patch of vision right now?',
+                        'Todos los puntos vistos ✓ — una última pregunta: ¿visión doble, borrosa o pérdida súbita de visión ahora mismo?'],
+  'eye.obs.q':         ['Ask them: "Cover one eye. Can you see my hand on this side? And this side?" Any sudden vision loss, double vision, or a blind side?',
+                        'Pregúntele: "Tape un ojo. ¿Ve mi mano de este lado? ¿Y de este?" ¿Hay pérdida súbita de visión, visión doble o un lado ciego?'],
+
+  /* results: new lines */
+  'res.line.balance':  ['Balance', 'Equilibrio'],
+  'res.line.eyes':     ['Vision fields', 'Campos visuales'],
+  'res.d.sway':        ['sway', 'balanceo'],
+  'res.d.missed':      ['{n} missed', '{n} sin ver'],
+  'res.d.allseen':     ['all dots seen', 'todos los puntos vistos'],
+
+  /* symptom clock */
+  'clock.t':           ['Symptom clock', 'Reloj de síntomas'],
+  'clock.elapsed':     ['since last seen well (est.)', 'desde la última vez bien (est.)'],
+  'clock.inwin':       ['inside 4.5 h window', 'dentro de la ventana de 4.5 h'],
+  'clock.outwin':      ['4.5 h window passed — go anyway', 'ventana de 4.5 h pasada — vaya igual'],
+  'clock.unknown':     ['Onset unknown — tell EMS "woke up with it"', 'Inicio desconocido — diga a la ambulancia "despertó así"'],
+
+  /* emergency additions */
+  'em.board':          ['Tap-to-speak', 'Tocar y hablar'],
+  'em.er':             ['Nearest emergency room (map)', 'Sala de emergencias más cercana (mapa)'],
+  'em.er.s':           ['For planning only — an ambulance is faster and starts treatment on the way.',
+                        'Solo como referencia — la ambulancia es más rápida e inicia el tratamiento en el camino.'],
+
+  /* guest screening */
+  'scr.guest':         ["Guest screening — keep it off this phone's history", 'Evaluación de invitado — no guardar en este teléfono'],
+  'scr.guest.note':    ['Guest screening — nothing was saved to this phone', 'Evaluación de invitado — no se guardó nada en este teléfono'],
+
+  /* home tile */
+  'home.f.board':      ['Tap-to-Speak', 'Tocar y hablar'],
+  'home.f.board.s':    ["When words won't come out, the phone speaks", 'Cuando las palabras no salen, el teléfono habla'],
+
+  /* blood pressure log */
+  'bp.t':              ['Blood pressure log', 'Registro de presión arterial'],
+  'bp.s':              ['High blood pressure is the #1 controllable stroke risk. Log readings from any cuff.',
+                        'La presión alta es el riesgo controlable #1. Registre lecturas de cualquier tensiómetro.'],
+  'bp.add':            ['Log a reading', 'Registrar una lectura'],
+  'bp.sh.title':       ['Log blood pressure', 'Registrar presión arterial'],
+  'bp.sh.sub':         ['Numbers from any home cuff or pharmacy machine.', 'Números de cualquier tensiómetro casero o de farmacia.'],
+  'bp.sys':            ['Systolic', 'Sistólica'],
+  'bp.dia':            ['Diastolic', 'Diastólica'],
+  'bp.pulse':          ['Pulse', 'Pulso'],
+  'bp.opt':            ['optional', 'opcional'],
+  'bp.save':           ['Save reading', 'Guardar lectura'],
+  'bp.saved':          ['Reading saved', 'Lectura guardada'],
+  'bp.deleted':        ['Reading deleted', 'Lectura eliminada'],
+  'bp.invalid':        ['Check the numbers — systolic must be higher than diastolic', 'Revise los números — la sistólica debe ser mayor que la diastólica'],
+  'bp.crisis.t':       ['Hypertensive crisis reading (180/120+)', 'Lectura de crisis hipertensiva (180/120+)'],
+  'bp.crisis.s':       ['Rest 5 minutes and re-check. Still that high WITH any symptom (chest pain, weakness, numbness, vision or speech trouble)? Call 911 now. No symptoms? Contact your clinician right away.',
+                        'Descanse 5 minutos y vuelva a medir. ¿Sigue así de alta CON algún síntoma (dolor de pecho, debilidad, entumecimiento, problemas de visión o habla)? Llame al 911 ya. ¿Sin síntomas? Contacte a su médico de inmediato.'],
+  'bp.cat.normal':     ['Normal', 'Normal'],
+  'bp.cat.elevated':   ['Elevated', 'Elevada'],
+  'bp.cat.high1':      ['High — Stage 1', 'Alta — Etapa 1'],
+  'bp.cat.high2':      ['High — Stage 2', 'Alta — Etapa 2'],
+  'bp.cat.crisis':     ['CRISIS — act now', 'CRISIS — actúe ya'],
+  'bp.chart.aria':     ['Blood pressure trend, {n} readings', 'Tendencia de presión, {n} lecturas'],
+  'bp.ai':             ['What does Claude see in my trend?', '¿Qué ve Claude en mi tendencia?'],
+
+  /* ask Claude */
+  'ask.tag':           ['Ask Claude about stroke', 'Pregúntele a Claude sobre el derrame'],
+  'ask.s':             ['Plain-language answers about warning signs, prevention, and what to expect. Education only — never a diagnosis.',
+                        'Respuestas claras sobre señales, prevención y qué esperar. Solo educación — nunca un diagnóstico.'],
+  'ask.q1':            ['What does a TIA feel like?', '¿Cómo se siente un AIT?'],
+  'ask.q2':            ['Why is high blood pressure dangerous?', '¿Por qué es peligrosa la presión alta?'],
+  'ask.q3':            ['What happens in the ER after a stroke?', '¿Qué pasa en emergencias tras un derrame?'],
+  'ask.ph':            ['Type a stroke question…', 'Escriba una pregunta sobre el derrame…'],
+  'ask.note':          ['If anything is happening right now, skip the questions — call 911.',
+                        'Si algo está pasando ahora mismo, olvide las preguntas — llame al 911.'],
+
+  /* prevention plan */
+  'prev.t':            ['My prevention plan', 'Mi plan de prevención'],
+  'prev.s':            ['A one-page plan built from your risk factors and BP log — bring it to any clinic.',
+                        'Un plan de una página según sus factores de riesgo y su presión — llévelo a cualquier clínica.'],
+  'prev.btn':          ['Build my plan (PDF)', 'Crear mi plan (PDF)'],
+  'prev.done':         ['Prevention plan downloaded', 'Plan de prevención descargado'],
+
+  /* tap-to-speak board */
+  'board.title':       ['Tap a tile — the phone says it', 'Toque un botón — el teléfono lo dice'],
+  'board.sub':         ['For when words won\'t come out. Big text + loud voice.', 'Para cuando las palabras no salen. Texto grande + voz fuerte.'],
+  'board.back':        ['← Back to the board', '← Volver al tablero'],
+  'board.card.t':      ['Tap-to-speak board', 'Tablero de tocar y hablar'],
+  'board.card.s':      ['Strokes can take speech first. Twelve giant tiles say the essentials out loud — practice with family.',
+                        'El derrame puede llevarse el habla primero. Doce botones gigantes dicen lo esencial en voz alta — practique en familia.'],
+  'board.card.btn':    ['Open the board', 'Abrir el tablero'],
+  'board.p.stroke':    ['I may be having a STROKE', 'Puedo estar teniendo un DERRAME'],
+  'board.p.call911':   ['CALL 911', 'LLAME AL 911'],
+  'board.p.understand':['I understand you', 'Le entiendo'],
+  'board.p.cantspeak': ["I can't speak, but I can hear", 'No puedo hablar, pero escucho'],
+  'board.p.family':    ['Call my family', 'Llame a mi familia'],
+  'board.p.family.named':['Call {name} — in my phone', 'Llame a {name} — está en mi teléfono'],
+  'board.p.pain':      ['I am in pain', 'Tengo dolor'],
+  'board.p.dizzy':     ['I feel dizzy', 'Estoy mareado'],
+  'board.p.help':      ['I need help', 'Necesito ayuda'],
+  'board.p.yes':       ['YES', 'SÍ'],
+  'board.p.no':        ['NO', 'NO'],
+  'board.p.meds':      ['My medication list is in this app', 'Mi lista de medicinas está en esta app'],
+  'board.p.thanks':    ['Thank you', 'Gracias'],
+
+  /* 911 script card */
+  'script.t':          ['Say this to 911', 'Diga esto al 911'],
+  'script.l1':         ['"I think someone is having a stroke."', '"Creo que alguien está teniendo un derrame cerebral."'],
+  'script.loc':        ['"My location is {loc}."', '"Mi ubicación es {loc}."'],
+  'script.screen':     ['"A screening app shows: {summary}."', '"Una app de detección muestra: {summary}."'],
+  'script.tlkw':       ['"Last seen well: {tlkw}."', '"Última vez visto bien: {tlkw}."'],
+  'script.door':       ['"The front door will be unlocked."', '"La puerta estará abierta."'],
+
+  /* read results aloud */
+  'res.speak':         ['Read results aloud', 'Leer resultados en voz alta'],
+
+  /* wake-up stroke */
+  'wake.t':            ['Woke up with symptoms?', '¿Despertó con síntomas?'],
+  'wake.s':            ['Tell the ER team "possible wake-up stroke" and the time they went to bed feeling normal. Advanced imaging can still open treatment options — don\'t assume the window is closed.',
+                        'Diga al equipo de emergencias "posible derrame del despertar" y la hora en que se acostó sintiéndose bien. Las imágenes avanzadas aún pueden abrir opciones de tratamiento — no asuma que la ventana se cerró.'],
+
+  /* community screening mode */
+  'comm.t':            ['Community screening mode', 'Modo de evaluación comunitaria'],
+  'comm.s':            ["For health fairs & clinics: screen person after person, nothing saved to this phone's history",
+                        'Para ferias de salud y clínicas: evalúe persona tras persona sin guardar nada en este teléfono'],
+  'comm.next':         ['Screen the next person', 'Evaluar a la siguiente persona'],
+  'comm.csv':          ['Export anonymous tally (CSV)', 'Exportar conteo anónimo (CSV)'],
+  'comm.csv.none':     ['No community screenings tallied yet', 'Aún no hay evaluaciones comunitarias'],
+  'comm.csv.done':     ['Anonymous tally downloaded', 'Conteo anónimo descargado'],
+  'comm.tally':        ['{n} anonymous screenings tallied on this device', '{n} evaluaciones anónimas contadas en este dispositivo'],
+  'comm.on':           ['Community mode ON — screenings are tallied anonymously, not saved', 'Modo comunitario ACTIVADO — las evaluaciones se cuentan de forma anónima'],
+  'comm.off':          ['Community mode off — screenings save to this phone again', 'Modo comunitario apagado — las evaluaciones se guardan de nuevo'],
+
+  /* medication reminder */
+  'med.remind':        ['Daily medication reminder (.ics)', 'Recordatorio diario de medicinas (.ics)'],
+  'med.remind.s':      ['Missed blood thinners are how AFib turns into a stroke. One tap adds a daily 9 AM reminder to any calendar.',
+                        'Saltarse los anticoagulantes es como la fibrilación se vuelve derrame. Un toque agrega un recordatorio diario a las 9 AM.'],
+  'med.remind.none':   ['Add your medications above first', 'Primero escriba sus medicamentos arriba'],
+  'med.remind.done':   ['Daily reminder downloaded — open it to add to your calendar', 'Recordatorio diario descargado — ábralo para agregarlo'],
+  'cal.med.t':         ['Take medications — CerebroAegis', 'Tomar medicamentos — CerebroAegis'],
+  'cal.med.d':         ['Daily medication reminder: {meds}. Consistency prevents strokes.',
+                        'Recordatorio diario de medicamentos: {meds}. La constancia previene derrames.'],
+
+  /* roadmap / coming soon */
+  'road.t':            ['Coming next', 'Próximamente'],
+  'road.s':            ['Built in the open — here is what we are working toward.', 'Construido a la vista — esto es lo que viene.'],
+  'road.watch':        ['Apple Watch & Wear OS companion', 'Compañero para Apple Watch y Wear OS'],
+  'road.watch.s':      ['Wrist-based screening prompts and fall-linked checks', 'Avisos de evaluación en la muñeca y chequeos tras caídas'],
+  'road.langs':        ['More languages', 'Más idiomas'],
+  'road.langs.s':      ['Vietnamese, Korean & Haitian Creole, with native-speaker review', 'Vietnamita, coreano y criollo haitiano, con revisión de hablantes nativos'],
+  'road.clinic':       ['Clinic dashboard', 'Panel para clínicas'],
+  'road.clinic.s':     ['Aggregate community-screening insights for free clinics', 'Datos agregados de evaluaciones para clínicas gratuitas'],
+  'road.soon':         ['Coming soon', 'Próximamente'],
+
+  /* protect-a-parent guided setup */
+  'fam.t':             ['Protect a parent', 'Proteja a un padre o madre'],
+  'fam.s':             ["The 5-minute setup for someone you love — most people do it on their parent's phone during a Sunday call.",
+                        'La preparación de 5 minutos para alguien que ama — la mayoría lo hace en el teléfono de su padre o madre durante una llamada.'],
+  'fam.open':          ['Start the 5-minute family setup', 'Iniciar la preparación familiar de 5 minutos'],
+  'fam.step1.t':       ["Put it on their phone", 'Póngalo en su teléfono'],
+  'fam.step1.s':       ['Open this site on their phone and Add to Home Screen — it works offline from then on.',
+                        'Abra este sitio en su teléfono y agréguelo a la pantalla de inicio — funcionará sin internet desde entonces.'],
+  'fam.step2.t':       ['Add the family as contacts', 'Agregue a la familia como contactos'],
+  'fam.step2.s':       ['So one tap can text everyone their GPS location in an emergency.',
+                        'Para que un toque envíe su ubicación GPS a todos en una emergencia.'],
+  'fam.step3.t':       ['Fill in their Medical ID', 'Complete su identificación médica'],
+  'fam.step3.s':       ['Conditions, medications, allergies — the card EMS asks for first.',
+                        'Condiciones, medicamentos, alergias — la tarjeta que los paramédicos piden primero.'],
+  'fam.step4.t':       ['Print the fridge card', 'Imprima la tarjeta del refrigerador'],
+  'fam.step4.s':       ['Big-letter warning signs + your family plan, on the fridge where everyone looks.',
+                        'Señales de alerta en letras grandes + su plan familiar, en el refrigerador donde todos miran.'],
+  'fam.step5.t':       ['Do one practice drill together', 'Hagan un simulacro juntos'],
+  'fam.step5.s':       ["Run the check once in practice mode so it isn't scary the day it matters.",
+                        'Hagan la prueba una vez en modo práctica para que no asuste el día que importe.'],
+  'fam.go':            ['Do this step', 'Hacer este paso'],
+  'fam.done':          ['All 5 done — they are protected. Repeat the drill monthly.',
+                        'Los 5 pasos listos — está protegido. Repitan el simulacro cada mes.'],
+  'fam.progress':      ['{n} of 5 done', '{n} de 5 listos'],
+
+  /* zero-context helpers */
+  'home.whatis':       ['New here? See how it works (30 seconds)', '¿Primera vez? Vea cómo funciona (30 segundos)'],
+  'scr.intro.hint':    ['Two quick questions first — then the tests begin.', 'Primero dos preguntas rápidas — luego empiezan las pruebas.'],
+  'tour.close':        ['Got it', 'Entendido'],
+
   /* misc */
   'common.yes':        ['Yes', 'Sí'],
   'common.no':         ['No', 'No'],
@@ -673,6 +943,14 @@ export const PHRASES = {
     'Al que madruga, Dios lo ayuda.',
     'Hoy llegué temprano del trabajo.',
   ],
+  fr: [
+    'Le ciel est bleu à Boston.',
+    'On n\'apprend pas de nouveaux tours à un vieux singe.',
+    'Près de la table de la salle à manger.',
+    'Ils l\'ont entendu parler à la radio hier soir.',
+    'Le monde appartient à ceux qui se lèvent tôt.',
+    'Je suis rentré tôt du travail aujourd\'hui.',
+  ],
 };
 
 /* voice-cue strings for speechSynthesis */
@@ -684,6 +962,8 @@ export const VOICE = {
     armDone: 'Done. You can relax.',
     smile: 'Now smile big. Show your teeth.',
     relax: 'Relax your face and look at the camera.',
+    balStart: 'Hold the phone against your chest, feet together, and stand as still as you can.',
+    balDone: 'Balance check done. You can relax.',
     countdown: (n) => String(n),
   },
   es: {
@@ -693,15 +973,32 @@ export const VOICE = {
     armDone: 'Listo. Puede relajarse.',
     smile: 'Ahora sonría grande. Muestre los dientes.',
     relax: 'Relaje la cara y mire a la cámara.',
+    balStart: 'Sostenga el teléfono contra su pecho, junte los pies y quédese lo más quieto posible.',
+    balDone: 'Prueba de equilibrio lista. Puede relajarse.',
+    countdown: (n) => String(n),
+  },
+  fr: {
+    armLeft: 'Bras gauche. Posez le téléphone à plat sur votre paume ouverte, tendez le bras et fermez les yeux.',
+    armRight: 'Maintenant le bras droit. Téléphone sur la paume, bras tendu, yeux fermés.',
+    armHold: 'Ne bougez plus.',
+    armDone: 'Terminé. Vous pouvez vous détendre.',
+    smile: 'Maintenant, souriez largement. Montrez les dents.',
+    relax: 'Détendez votre visage et regardez la caméra.',
+    balStart: 'Tenez le téléphone contre votre poitrine, pieds joints, et restez aussi immobile que possible.',
+    balDone: 'Test d\'équilibre terminé. Vous pouvez vous détendre.',
     countdown: (n) => String(n),
   },
 };
 
 let lang = 'en';
+const KNOWN = LANGS.map((l) => l.code);
 
 export function initLang(saved) {
-  if (saved === 'en' || saved === 'es') { lang = saved; }
-  else { lang = (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'; }
+  if (KNOWN.includes(saved)) { lang = saved; }
+  else {
+    const nav = (navigator.language || 'en').toLowerCase().slice(0, 2);
+    lang = KNOWN.includes(nav) ? nav : 'en';
+  }
   document.documentElement.lang = lang;
   return lang;
 }
@@ -709,15 +1006,32 @@ export function initLang(saved) {
 export function getLang() { return lang; }
 
 export function setLang(l) {
-  lang = l === 'es' ? 'es' : 'en';
+  lang = KNOWN.includes(l) ? l : 'en';
   document.documentElement.lang = lang;
   applyI18n();
   return lang;
 }
 
+/* BCP-47 locale for dates/numbers + speechSynthesis voice tag */
+const LOCALES = { en: 'en-US', es: 'es-US', fr: 'fr-FR' };
+export function locale() { return LOCALES[lang] || 'en-US'; }
+
 export function t(key, vars) {
   const row = STRINGS[key];
-  let s = row ? row[lang === 'es' ? 1 : 0] : key;
+  let s;
+  if (lang === 'en') s = row ? row[0] : key;
+  else if (lang === 'es') s = row ? row[1] : key;
+  else s = (OVERLAYS[lang] && OVERLAYS[lang][key]) ?? (row ? row[0] : key);
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
+  return s;
+}
+
+/* Fixed-language lookup (EN/ES pairs only) — used by the PDF builders so a
+   clinician-facing document is always one consistent language even when the
+   UI runs in an overlay language. */
+export function tIn(code, key, vars) {
+  const row = STRINGS[key];
+  let s = row ? row[code === 'es' ? 1 : 0] : key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
   return s;
 }

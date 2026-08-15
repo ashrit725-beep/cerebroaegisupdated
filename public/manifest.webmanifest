@@ -1,7 +1,7 @@
 {
   "name": "CerebroAegis — Stroke & TIA Screening",
   "short_name": "CerebroAegis",
-  "description": "Free 2-minute stroke screening (F.A.S.T. protocol), TIA diary, and one-touch emergency relay. Works offline. English & Español.",
+  "description": "Free rapid stroke screening (full BE-FAST protocol), TIA & blood-pressure diary, and one-touch emergency relay. Works offline. English, Español & Français.",
   "id": "cerebroaegis",
   "start_url": "/app",
   "scope": "/",
@@ -16,5 +16,25 @@
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start screening",
+      "short_name": "Screen",
+      "url": "/app?action=screen",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Emergency",
+      "short_name": "Emergency",
+      "url": "/app?action=emergency",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "TIA Diary",
+      "short_name": "Diary",
+      "url": "/app?action=diary",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }

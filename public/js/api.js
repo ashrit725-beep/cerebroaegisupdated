@@ -4,7 +4,7 @@
 
 const TIMEOUTS = { health: 5000, transcribe: 45000, summary: 40000 };
 
-let capabilities = { online: false, whisper: false, claude: false };
+let capabilities = { online: false, whisper: false, claude: false, localModel: false };
 let networkUrl = null;
 let listeners = new Set();
 
@@ -30,10 +30,10 @@ export async function refreshHealth() {
     const res = await fetchT('/api/health', {}, TIMEOUTS.health);
     if (!res.ok) throw new Error('bad status');
     const data = await res.json();
-    capabilities = { online: true, whisper: !!data.whisper, claude: !!data.claude };
+    capabilities = { online: true, whisper: !!data.whisper, claude: !!data.claude, localModel: data.localModel === true };
     networkUrl = data.networkUrl || null;
   } catch {
-    capabilities = { online: false, whisper: false, claude: false };
+    capabilities = { online: false, whisper: false, claude: false, localModel: false };
   }
   emit();
   return capabilities;
@@ -128,6 +128,42 @@ export async function extractEpisode(text) {
   }, 30000);
   if (!res.ok) throw new Error('extract failed');
   return res.json();
+}
+
+/* ── Claude: guarded stroke-education Q&A ── */
+export async function askStroke(question) {
+  const res = await fetchT('/api/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, lang: document.documentElement.lang || 'en' }),
+  }, 30000);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `ask failed (${res.status})`);
+  }
+  return res.json(); // { answer }
+}
+
+/* ── Claude: BP trend insights (descriptive only) ── */
+export async function bpInsights(readings) {
+  const res = await fetchT('/api/bp-insights', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ readings, lang: document.documentElement.lang || 'en' }),
+  }, 30000);
+  if (!res.ok) throw new Error('bp-insights failed');
+  return res.json(); // { insights:[], encouragement }
+}
+
+/* ── Claude: monthly prevention focus for the plan PDF ── */
+export async function preventCoach(riskFactors, readings) {
+  const res = await fetchT('/api/prevent-coach', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ riskFactors, readings, lang: document.documentElement.lang || 'en' }),
+  }, 30000);
+  if (!res.ok) throw new Error('prevent-coach failed');
+  return res.json(); // { focus, why, steps:[] }
 }
 
 /* ── Claude: TIA diary narrative for clinician PDF ── */

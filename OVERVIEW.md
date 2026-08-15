@@ -4,7 +4,7 @@
 By Ashrit Talluri, Aditya Mirchandani & Angad Singh · 770-649-3107
 
 Every untreated minute of a stroke costs ~1.9 million neurons. CerebroAegis turns any
-phone into a rapid F.A.S.T. screener — installable, offline-capable, English & Español.
+phone into a rapid full BE-FAST screener (Balance, Eyes, Face, Arms, Speech — Time) with a live symptom clock — installable, offline-capable, English & Español.
 
 ## The 2-minute screening
 - **Face** — MediaPipe tracks 478 landmarks on-device; measures smile droop & eye asymmetry with live lighting/distance coaching.

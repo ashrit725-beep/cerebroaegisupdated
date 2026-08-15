@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4F46E5">
-<meta name="description" content="CerebroAegis — rapid stroke & TIA screening for everyone. F.A.S.T. protocol powered by on-device AI. Free, private, works offline.">
+<meta name="description" content="CerebroAegis — rapid stroke & TIA screening for everyone. Full BE-FAST protocol powered by on-device AI. Free, private, works offline.">
 <title>CerebroAegis — Stroke & TIA Screening</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
@@ -19,13 +19,16 @@
     <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#0891B2"/>
     </linearGradient>
+    <linearGradient id="lgh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".26"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
     <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#818CF8"/>
     </linearGradient>
     <symbol id="i-logo" viewBox="0 0 24 24">
-      <path d="M12 1.7 20.3 5.2 V11 c0 5.5-3.4 9.6-8.3 11.3 C7.1 20.6 3.7 16.5 3.7 11 V5.2 Z" fill="url(#lg)"/>
-      <path d="M8.1 6.4 C6.8 7 6.2 8.4 6.9 9.6 M15.9 6.4 c1.3.6 1.9 2 1.2 3.2 M12 4.6 v2.2 M9.3 5 c-.5.9-.4 1.9.2 2.7 M14.7 5 c.5.9.4 1.9-.2 2.7" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.1" stroke-linecap="round"/>
-      <path d="M6.1 13 h2.7 l1.5-3.3 2.3 6.6 1.7-3.3 h3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 1.6 20.4 5 V10.9 C20.4 16.5 17 20.6 12 22.4 C7 20.6 3.6 16.5 3.6 10.9 V5 Z" fill="url(#lg)"/>
+      <path d="M12 1.6 20.4 5 V10.9 C20.4 16.5 17 20.6 12 22.4 Z" fill="url(#lgh)"/>
+      <path d="M5.4 12.6 H8.6 L10.4 8 L13.4 16.4 L14.9 12.6 H18.6" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5.5 9v10.5h13V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h3.5l2-4.5 3 9 2-4.5H21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -56,6 +59,13 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 5.5v-1A1.5 1.5 0 0 0 14 3H5A1.5 1.5 0 0 0 3.5 4.5V14A1.5 1.5 0 0 0 5 15.5h1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-camoff" viewBox="0 0 24 24"><path d="m3 3 18 18M9.5 5.5H14a2 2 0 0 1 2 2V9l4-2.5v11L18 16M16 16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 1.4-1.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-balance" viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v7M12 9.5 6.5 12M12 9.5l5.5 2.5M12 14.5 8.5 21M12 14.5l3.5 6.5M4 6.5c1.2 1.5 1.2 3.5 0 5M20 6.5c-1.2 1.5-1.2 3.5 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.2 3.5 9.3a4.6 4.6 0 0 1 8.5-2.5 4.6 4.6 0 0 1 8.5 2.5c0 5.9-8.5 11.2-8.5 11.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 11.5h3l1.3-2.6 2 4.6 1.2-2h3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M4.5 21V8.5L12 3l7.5 5.5V21M2.5 21h19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9v6M9 12h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.8-.3-4-.9L3 20.5l1.4-5.5A8.5 8.5 0 1 1 21 11.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.3 9.3h7.4M8.3 13h4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3 21l4.8-1.3A8.8 8.8 0 1 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.6 8.7c.2-.6.5-.7.8-.7h.7c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.4 0 .7.5.8 1.4 1.7 2.4 2.2.3.1.5.1.7-.1l.6-.7c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5v.7c0 .3-.2.6-.7.8-.6.2-1.6.3-2.9-.3a10 10 0 0 1-4.4-3.9c-.8-1.3-.8-2.4-.5-3.2Z" fill="currentColor"/></symbol>
+    <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19 6.3a8 8 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19.5c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7M15.5 5.7a3.2 3.2 0 0 1 0 5.6M17.5 14.9c1.6.6 2.7 2 3 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 
@@ -131,6 +141,14 @@
         </div>
       </div>
 
+      <div class="card fam-card" id="famCard">
+        <div class="row">
+          <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-users"/></svg></span>
+          <div class="grow"><h3 data-i18n="fam.t">Protect a parent</h3><p class="muted small" data-i18n="fam.s">The 5-minute setup for someone you love — most people do it on their parent's phone during a Sunday call.</p></div>
+        </div>
+        <button class="btn btn-secondary mt16" id="btnFamSetup"><svg><use href="#i-users"/></svg><span data-i18n="fam.open">Start the 5-minute family setup</span></button>
+      </div>
+
       <div class="feat-grid">
         <button class="feat span2 card-press" id="featDiary">
           <span class="live-badge" id="badgeDiary" hidden></span>
@@ -145,10 +163,10 @@
           <b data-i18n="home.f.learn">Learn the Signs</b>
           <span data-i18n="home.f.learn.s">BE-FAST warning signs & what to do</span>
         </button>
-        <button class="feat card-press" id="featOffline">
-          <span class="ic"><svg><use href="#i-shield-ok"/></svg></span>
-          <b data-i18n="home.f.offline">Offline First</b>
-          <span data-i18n="home.f.offline.s">Screening runs fully on your device</span>
+        <button class="feat card-press" id="featBoard">
+          <span class="ic"><svg><use href="#i-board"/></svg></span>
+          <b data-i18n="home.f.board">Tap-to-Speak</b>
+          <span data-i18n="home.f.board.s">When words won't come out, the phone speaks</span>
         </button>
         <button class="feat card-press" id="featSettings">
           <span class="live-badge" id="badgeContacts" hidden></span>
@@ -171,6 +189,7 @@
         <svg><use href="#i-info"/></svg>
         <span data-i18n="home.disclaimer">CerebroAegis is a screening aid, not a medical device or diagnosis. If you suspect a stroke, call 911 immediately — do not wait for app results.</span>
       </div>
+      <button class="btn-ghost whatis-link" id="btnWhatIs" data-i18n="home.whatis">New here? See how it works (30 seconds)</button>
     </section>
 
     <!-- ═══ SCREENING FLOW ═══ -->
@@ -188,16 +207,21 @@
         <div class="step-dot" data-step="1"></div>
         <div class="step-dot" data-step="2"></div>
         <div class="step-dot" data-step="3"></div>
+        <div class="step-dot" data-step="4"></div>
+        <div class="step-dot" data-step="5"></div>
       </div>
-      <div class="step-label">
+      <div class="step-label six">
         <span data-i18n="scr.step.start" data-step-l="0">Start</span>
         <span data-i18n="scr.step.face" data-step-l="1">Face</span>
         <span data-i18n="scr.step.arms" data-step-l="2">Arms</span>
         <span data-i18n="scr.step.speech" data-step-l="3">Speech</span>
+        <span data-i18n="scr.step.balance" data-step-l="4">Balance</span>
+        <span data-i18n="scr.step.eyes" data-step-l="5">Eyes</span>
       </div>
 
       <!-- Stage: intro / time last known well -->
       <div id="st-intro">
+        <p class="intro-hint" data-i18n="scr.intro.hint">Two quick questions first — then the tests begin.</p>
         <div class="card">
           <h3 data-i18n="scr.who.q">Who is being checked?</h3>
           <div class="seg mt16" id="whoSeg">
@@ -207,6 +231,10 @@
           <div class="row mt16">
             <label class="f-label mt0 grow" for="swPractice" data-i18n="scr.practice" style="margin-bottom:0">Practice drill — results won't be saved</label>
             <label class="switch"><input type="checkbox" id="swPractice"><span class="trk"></span></label>
+          </div>
+          <div class="row mt16" id="guestRow" hidden>
+            <label class="f-label mt0 grow" for="swGuest" data-i18n="scr.guest" style="margin-bottom:0">Guest screening — keep it off this phone's history</label>
+            <label class="switch"><input type="checkbox" id="swGuest"><span class="trk"></span></label>
           </div>
         </div>
         <div class="card">
@@ -225,9 +253,9 @@
           </div>
         </div>
         <button class="btn btn-primary mt16" id="btnBeginTests">
-          <span data-i18n="scr.begin">Begin the 3 tests</span><svg><use href="#i-arrow"/></svg>
+          <span data-i18n="scr.begin">Begin the tests</span><svg><use href="#i-arrow"/></svg>
         </button>
-        <p class="center small muted mt8" data-i18n="scr.begin.hint">Face → Arms → Speech · about 2 minutes</p>
+        <p class="center small muted mt8" data-i18n="scr.begin.hint">Face → Arms → Speech → Balance → Eyes · 2–3 minutes, every test skippable</p>
       </div>
 
       <!-- Stage: FACE -->
@@ -331,6 +359,67 @@
         </div>
       </div>
 
+      <!-- Stage: BALANCE (BE-FAST "B") -->
+      <div id="st-balance" hidden>
+        <div class="card center">
+          <svg width="120" height="108" viewBox="0 0 120 108" style="margin:0 auto" aria-hidden="true">
+            <circle cx="60" cy="18" r="11" fill="none" stroke="#4F46E5" stroke-width="3.5"/>
+            <path d="M60 29 V64 M60 40 L38 52 M60 40 L82 52 M60 64 L47 98 M60 64 L73 98" fill="none" stroke="#4F46E5" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M22 34c3.5 4.5 3.5 10.5 0 15M14 28c5.5 7 5.5 17 0 24" fill="none" stroke="#0891B2" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M98 34c-3.5 4.5-3.5 10.5 0 15M106 28c-5.5 7-5.5 17 0 24" fill="none" stroke="#0891B2" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <h3 id="balTitle" data-i18n="bal.intro.title">Balance check</h3>
+          <p class="muted small mt8" id="balInstr" data-i18n="bal.intro.body">Stand near a wall or sturdy chair. Hold the phone flat against your chest, feet together, and stand as still as you can for 10 seconds. The motion sensor measures sway.</p>
+          <div class="mt16" id="balSensorVal" style="font-size:2.2rem;font-weight:800;letter-spacing:-.03em" hidden>9.8 m/s²</div>
+          <div class="arm-count" id="balCountdown" hidden>10s</div>
+        </div>
+
+        <button class="btn btn-primary mt16" id="btnBalStart"><svg><use href="#i-balance"/></svg><span data-i18n="bal.start">Start balance check</span></button>
+        <button class="btn btn-ghost" id="btnBalCant" style="color:var(--danger);font-weight:800" data-i18n="bal.cant">Suddenly too dizzy / can't stand — mark it</button>
+        <button class="btn btn-ghost" id="btnBalObserver" data-i18n="bal.noSensor">No sensors? Observe instead</button>
+        <button class="btn btn-ghost" id="btnBalSkip" data-i18n="scr.skiptest">Skip this test</button>
+
+        <div class="card" id="balObserverPanel" hidden>
+          <h3 data-i18n="bal.obs.q">Ask them to stand with feet together and arms crossed for 10 seconds — stay close. Do they sway heavily, grab for support, or lean to one side?</h3>
+          <div class="btn-row">
+            <button class="btn btn-ok" data-bal-obs="no" data-i18n="common.no">No</button>
+            <button class="btn btn-danger" data-bal-obs="yes" data-i18n="common.yes">Yes</button>
+          </div>
+          <button class="btn btn-secondary" data-bal-obs="unsure" data-i18n="common.unsure">Not sure</button>
+        </div>
+      </div>
+
+      <!-- Stage: EYES (BE-FAST "E") -->
+      <div id="st-eyes" hidden>
+        <div class="eye-stage" id="eyeStage">
+          <span class="stage-pill" id="eyeProgress" hidden>1 / 8</span>
+          <div class="eye-cross" aria-hidden="true"></div>
+          <div class="eye-dot" id="eyeDot" hidden></div>
+          <div class="eye-msg" id="eyeMsg" data-i18n="eye.intro.body">Hold the phone at arm's length. Keep your eyes ON the center cross — when a dot flashes anywhere, tap the screen right away.</div>
+        </div>
+
+        <button class="btn btn-primary mt16" id="btnEyeStart"><svg><use href="#i-eye"/></svg><span data-i18n="eye.start">Start eyes check</span></button>
+        <button class="btn btn-ghost" id="btnEyeObserver" data-i18n="eye.noScreen">Can't tap? Answer instead</button>
+        <button class="btn btn-ghost" id="btnEyeSkip" data-i18n="scr.skiptest">Skip this test</button>
+
+        <div class="card" id="eyeDoubleVision" hidden>
+          <h3 data-i18n="eye.dv.q">All dots seen ✓ — one last check: any sudden double vision, blur, or lost patch of vision right now?</h3>
+          <div class="btn-row">
+            <button class="btn btn-ok" data-eye-dv="no" data-i18n="common.no">No</button>
+            <button class="btn btn-danger" data-eye-dv="yes" data-i18n="common.yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="card" id="eyeObserverPanel" hidden>
+          <h3 data-i18n="eye.obs.q">Ask them: "Cover one eye. Can you see my hand on this side? And this side?" Any sudden vision loss, double vision, or a blind side?</h3>
+          <div class="btn-row">
+            <button class="btn btn-ok" data-eye-obs="no" data-i18n="common.no">No</button>
+            <button class="btn btn-danger" data-eye-obs="yes" data-i18n="common.yes">Yes</button>
+          </div>
+          <button class="btn btn-secondary" data-eye-obs="unsure" data-i18n="common.unsure">Not sure</button>
+        </div>
+      </div>
+
       <!-- Stage: RESULTS -->
       <div id="st-results" hidden>
         <div class="verdict" id="verdictCard">
@@ -338,6 +427,23 @@
           <svg class="big-ic"><use id="verdictIcon" href="#i-shield-ok"/></svg>
           <h2 id="verdictTitle">—</h2>
           <p id="verdictSub">—</p>
+        </div>
+
+        <div class="clock-card" id="clockCard" hidden>
+          <span class="clk-ic"><svg><use href="#i-clock"/></svg></span>
+          <div class="grow">
+            <b data-i18n="clock.t">Symptom clock</b>
+            <span id="clockVal">—</span>
+          </div>
+          <span class="clock-pill" id="clockPill">—</span>
+        </div>
+
+        <div class="card wake-card" id="wakeCard" hidden>
+          <div class="row">
+            <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--warn-soft);color:var(--warn);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-clock"/></svg></span>
+            <div class="grow"><h3 data-i18n="wake.t">Woke up with symptoms?</h3></div>
+          </div>
+          <p class="muted small mt8" data-i18n="wake.s">Tell the ER team "possible wake-up stroke" and the time they went to bed feeling normal. Advanced imaging can still open treatment options — don't assume the window is closed.</p>
         </div>
 
         <div class="card" id="nextSteps" hidden>
@@ -358,6 +464,8 @@
         <button class="btn btn-secondary mt16" id="btnResultsPdf"><svg><use href="#i-pdf"/></svg><span data-i18n="res.pdf">Download results PDF</span></button>
         <a class="btn btn-secondary" id="btnResultsSms" href="#" hidden><svg><use href="#i-sms"/></svg><span data-i18n="res.sms">Text the result to family</span></a>
         <button class="btn btn-secondary" id="btnResultsCal" hidden><svg><use href="#i-clock"/></svg><span data-i18n="res.cal">Add "see a doctor" reminder</span></button>
+        <button class="btn btn-primary mt16" id="btnNextPerson" hidden><svg><use href="#i-users"/></svg><span data-i18n="comm.next">Screen the next person</span></button>
+        <button class="btn btn-secondary mt16" id="btnResultsSpeak"><svg><use href="#i-speak"/></svg><span data-i18n="res.speak">Read results aloud</span></button>
         <button class="btn btn-secondary mt16" id="btnResultsRedo"><svg><use href="#i-refresh"/></svg><span data-i18n="res.redo">Redo screening</span></button>
         <button class="btn btn-ghost" id="btnResultsHome" data-i18n="res.home">Back to home</button>
         <div class="disclaimer-strip">
@@ -392,6 +500,25 @@
         <div id="trendHost" class="mt16"></div>
       </div>
 
+      <div class="card" id="bpCard">
+        <div class="row">
+          <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-heart"/></svg></span>
+          <div class="grow"><h3 data-i18n="bp.t">Blood pressure log</h3><p class="muted small" data-i18n="bp.s">High blood pressure is the #1 controllable stroke risk. Log readings from any cuff.</p></div>
+        </div>
+        <div class="red-flag" id="bpCrisis" hidden>
+          <svg><use href="#i-alert"/></svg>
+          <div><b data-i18n="bp.crisis.t">Hypertensive crisis reading (180/120+)</b>
+          <span data-i18n="bp.crisis.s">Rest 5 minutes and re-check. Still that high WITH any symptom (chest pain, weakness, numbness, vision or speech trouble)? Call 911 now. No symptoms? Contact your clinician right away.</span></div>
+        </div>
+        <div class="bp-latest" id="bpLatest" hidden></div>
+        <div id="bpTrendHost" class="mt16"></div>
+        <div id="bpAiWrap" hidden>
+          <button class="btn-ghost bp-ai-btn" id="btnBpAi"><svg width="17" height="17"><use href="#i-spark"/></svg><span data-i18n="bp.ai">What does Claude see in my trend?</span></button>
+          <div id="bpAiOut" class="bp-ai-out" hidden></div>
+        </div>
+        <button class="btn btn-secondary mt16" id="btnAddBp"><svg><use href="#i-plus"/></svg><span data-i18n="bp.add">Log a reading</span></button>
+      </div>
+
       <div class="card" id="diaryList">
         <div class="empty" id="diaryEmpty">
           <svg><use href="#i-pulse"/></svg>
@@ -412,6 +539,40 @@
       <p class="muted small mt8" data-i18n="learn.sub">Strokes are treatable — but only if you move fast. Learn the signs below.</p>
       <div class="card quiz-card" id="quizCard"></div>
 
+      <div class="ai-box" id="askCard" hidden>
+        <span class="ai-tag"><svg><use href="#i-spark"/></svg><span data-i18n="ask.tag">Ask Claude about stroke</span></span>
+        <p class="muted small mt8" data-i18n="ask.s">Plain-language answers about warning signs, prevention, and what to expect. Education only — never a diagnosis.</p>
+        <div class="chip-select mt16" id="askQuick">
+          <button class="chip-opt" data-ask-q="q1" data-i18n="ask.q1">What does a TIA feel like?</button>
+          <button class="chip-opt" data-ask-q="q2" data-i18n="ask.q2">Why is high blood pressure dangerous?</button>
+          <button class="chip-opt" data-ask-q="q3" data-i18n="ask.q3">What happens in the ER after a stroke?</button>
+        </div>
+        <div class="row mt16">
+          <input class="input grow" id="askInput" maxlength="200" data-i18n-ph="ask.ph" placeholder="Type a stroke question…" style="margin-top:0">
+          <button class="btn btn-primary" id="btnAsk" style="margin-top:0;min-height:56px;width:auto;padding:0 18px;flex:none">
+            <svg><use href="#i-arrow"/></svg>
+          </button>
+        </div>
+        <div id="askAnswer" class="ask-answer mt16" hidden></div>
+        <p class="muted small mt8" data-i18n="ask.note">If anything is happening right now, skip the questions — call 911.</p>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-shield-ok"/></svg></span>
+          <div class="grow"><h3 data-i18n="prev.t">My prevention plan</h3><p class="muted small" data-i18n="prev.s">A one-page plan built from your risk factors and BP log — bring it to any clinic.</p></div>
+        </div>
+        <button class="btn btn-secondary mt16" id="btnPrevent"><svg><use href="#i-pdf"/></svg><span data-i18n="prev.btn">Build my plan (PDF)</span></button>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-board"/></svg></span>
+          <div class="grow"><h3 data-i18n="board.card.t">Tap-to-speak board</h3><p class="muted small" data-i18n="board.card.s">Strokes can take speech first. Twelve giant tiles say the essentials out loud — practice with family.</p></div>
+        </div>
+        <button class="btn btn-secondary mt16" id="btnBoardLearn"><svg><use href="#i-board"/></svg><span data-i18n="board.card.btn">Open the board</span></button>
+      </div>
+
       <div class="card">
         <div class="row">
           <span class="sic" style="width:46px;height:46px;border-radius:14px;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center;flex:none"><svg width="24" height="24"><use href="#i-pdf"/></svg></span>
@@ -420,6 +581,14 @@
         <button class="btn btn-secondary mt16" id="btnFridge"><svg><use href="#i-pdf"/></svg><span data-i18n="fridge.btn">Download fridge card (PDF)</span></button>
       </div>
       <div id="learnList"></div>
+
+      <div class="card road-card">
+        <h3 data-i18n="road.t">Coming next</h3>
+        <p class="muted small mt8" data-i18n="road.s">Built in the open — here is what we are working toward.</p>
+        <div class="road-row"><div class="rtxt"><b data-i18n="road.watch">Apple Watch &amp; Wear OS companion</b><span data-i18n="road.watch.s">Wrist-based screening prompts and fall-linked checks</span></div><span class="road-pill" data-i18n="road.soon">Coming soon</span></div>
+        <div class="road-row"><div class="rtxt"><b data-i18n="road.langs">More languages</b><span data-i18n="road.langs.s">Vietnamese, Korean &amp; Haitian Creole, with native-speaker review</span></div><span class="road-pill" data-i18n="road.soon">Coming soon</span></div>
+        <div class="road-row"><div class="rtxt"><b data-i18n="road.clinic">Clinic dashboard</b><span data-i18n="road.clinic.s">Aggregate community-screening insights for free clinics</span></div><span class="road-pill" data-i18n="road.soon">Coming soon</span></div>
+      </div>
     </section>
 
     <!-- ═══ SETTINGS ═══ -->
@@ -429,18 +598,28 @@
       <div class="card">
         <div class="set-row">
           <span class="sic"><svg><use href="#i-globe"/></svg></span>
-          <div class="stxt"><b data-i18n="set.lang">Language / Idioma</b><span data-i18n="set.lang.s">English · Español</span></div>
-          <div class="seg" style="min-width:150px"><button id="segEn" class="sel">EN</button><button id="segEs">ES</button></div>
+          <div class="stxt"><b data-i18n="set.lang">Language / Idioma</b><span data-i18n="set.lang.s">English · Español · Français</span></div>
+          <div class="seg" style="min-width:186px"><button id="segEn" class="sel">EN</button><button id="segEs">ES</button><button id="segFr">FR</button></div>
         </div>
         <div class="set-row">
           <span class="sic"><svg><use href="#i-eye"/></svg></span>
-          <div class="stxt"><b data-i18n="set.bigtext">Extra-large text</b><span data-i18n="set.bigtext.s">Boost text size app-wide</span></div>
-          <label class="switch"><input type="checkbox" id="swBigText"><span class="trk"></span></label>
+          <div class="stxt"><b data-i18n="set.bigtext" id="bigtextLbl">Extra-large text</b><span data-i18n="set.bigtext.s">Boost text size app-wide</span></div>
+          <label class="switch"><input type="checkbox" id="swBigText" aria-labelledby="bigtextLbl"><span class="trk"></span></label>
         </div>
         <div class="set-row">
           <span class="sic"><svg><use href="#i-mic"/></svg></span>
-          <div class="stxt"><b data-i18n="set.voice">Voice guidance</b><span data-i18n="set.voice.s">Spoken cues during tests</span></div>
-          <label class="switch"><input type="checkbox" id="swVoice" checked><span class="trk"></span></label>
+          <div class="stxt"><b data-i18n="set.voice" id="voiceLbl">Voice guidance</b><span data-i18n="set.voice.s">Spoken cues during tests</span></div>
+          <label class="switch"><input type="checkbox" id="swVoice" checked aria-labelledby="voiceLbl"><span class="trk"></span></label>
+        </div>
+        <div class="set-row">
+          <span class="sic"><svg><use href="#i-phone"/></svg></span>
+          <div class="stxt"><b data-i18n="set.emnum">Emergency number</b><span data-i18n="set.emnum.s">911 Americas · 112 Europe · 999 UK · 000 Australia</span></div>
+        </div>
+        <div class="seg" id="segEmNum" style="margin-top:4px">
+          <button data-emnum="911" class="sel">911</button>
+          <button data-emnum="112">112</button>
+          <button data-emnum="999">999</button>
+          <button data-emnum="000">000</button>
         </div>
         <div class="set-row">
           <span class="sic"><svg><use href="#i-clock"/></svg></span>
@@ -482,6 +661,8 @@
         <input class="input" id="inpMeds" data-i18n-ph="set.meds.ph" placeholder="e.g., warfarin 5 mg daily">
         <label class="f-label" for="inpAllergies" data-i18n="set.allergies">Allergies</label>
         <input class="input" id="inpAllergies" data-i18n-ph="set.allergies.ph" placeholder="e.g., penicillin">
+        <button class="btn btn-secondary mt16" id="btnMedReminder"><svg><use href="#i-clock"/></svg><span data-i18n="med.remind">Daily medication reminder (.ics)</span></button>
+        <p class="muted small mt8" data-i18n="med.remind.s">Missed blood thinners are how AFib turns into a stroke. One tap adds a daily 9 AM reminder to any calendar.</p>
       </div>
 
       <div class="card">
@@ -498,6 +679,18 @@
       <div class="card" id="accountCard"></div>
 
       <div class="card">
+        <div class="set-row">
+          <span class="sic"><svg><use href="#i-users"/></svg></span>
+          <div class="stxt"><b data-i18n="comm.t" id="commLbl">Community screening mode</b><span data-i18n="comm.s">For health fairs & clinics: screen person after person, nothing saved to this phone's history</span></div>
+          <label class="switch"><input type="checkbox" id="swCommunity" aria-labelledby="commLbl"><span class="trk"></span></label>
+        </div>
+        <div id="commPanel" hidden>
+          <p class="muted small mt8" id="commTallyLine"></p>
+          <button class="btn btn-secondary mt16" id="btnTallyCsv"><svg><use href="#i-pdf"/></svg><span data-i18n="comm.csv">Export anonymous tally (CSV)</span></button>
+        </div>
+      </div>
+
+      <div class="card">
         <h3 data-i18n="set.data">Your data</h3>
         <p class="muted small mt8" data-i18n="set.data.s">Everything lives on this device. Take it with you anytime.</p>
         <button class="btn btn-secondary mt16" id="btnExportData"><svg><use href="#i-pdf"/></svg><span data-i18n="set.export">Download backup file</span></button>
@@ -508,7 +701,7 @@
       <div class="card">
         <h3 data-i18n="set.about">About CerebroAegis</h3>
         <p class="muted small mt8" data-i18n="set.about.s">Free forever, built by Ashrit Talluri, Aditya Mirchandani & Angad Singh. Not a medical device — a bridge to real care. Questions: 770-649-3107.</p>
-        <p class="muted small mt8">v1.0.0</p>
+        <p class="muted small mt8">v1.8.0 · BE-FAST</p>
       </div>
     </section>
 
@@ -522,7 +715,7 @@
       <p class="sub" data-i18n="em.sub">Every minute matters. Call emergency services first.</p>
 
       <a class="btn btn-call" id="btnCall911" href="tel:911">
-        <svg><use href="#i-phone"/></svg><span data-i18n="em.call">CALL 911</span>
+        <svg><use href="#i-phone"/></svg><span id="emCallLabel">CALL 911</span>
       </a>
 
       <button class="btn btn-sms" id="btnAlarm" style="margin-top:14px">
@@ -542,11 +735,35 @@
       <div class="em-card" id="emTlkwCard" hidden>
         <b data-i18n="em.tlkw">Last seen well</b>
         <div class="coords" id="emTlkwVal">—</div>
+        <div class="em-clock" id="emClockRow" hidden>
+          <svg width="17" height="17"><use href="#i-clock"/></svg>
+          <span id="emClockVal">—</span>
+        </div>
       </div>
 
-      <button class="btn btn-sms" id="btnMedId" style="margin-top:16px">
-        <svg><use href="#i-info"/></svg><span data-i18n="em.medid">Show Medical ID</span>
-      </button>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-sms" id="btnMedId" style="margin-top:0">
+          <svg><use href="#i-info"/></svg><span data-i18n="em.medid">Medical ID</span>
+        </button>
+        <button class="btn btn-sms" id="btnBoardEm" style="margin-top:0">
+          <svg><use href="#i-board"/></svg><span data-i18n="em.board">Tap-to-speak</span>
+        </button>
+      </div>
+
+      <div class="em-card em-script">
+        <div class="row" style="align-items:center">
+          <b class="grow" data-i18n="script.t">Say this to 911</b>
+          <button class="script-speak" id="btnScriptSpeak" aria-label="Read the script aloud">
+            <svg width="20" height="20"><use href="#i-speak"/></svg>
+          </button>
+        </div>
+        <p class="script-text" id="emScriptText">—</p>
+      </div>
+
+      <a class="btn btn-sms" id="btnNearestEr" href="#" target="_blank" rel="noopener" style="margin-top:12px">
+        <svg><use href="#i-hospital"/></svg><span data-i18n="em.er">Nearest emergency room (map)</span>
+      </a>
+      <p class="center" style="font-size:.8rem;opacity:.7;margin-top:6px" data-i18n="em.er.s">For planning only — an ambulance is faster and starts treatment on the way.</p>
 
       <div id="emSmsButtons"></div>
 

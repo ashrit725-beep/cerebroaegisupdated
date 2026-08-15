@@ -1,6 +1,6 @@
 /* CerebroAegis — small UI toolkit: toasts, sheets, modals, speech cues */
 
-import { t, getLang } from './i18n.js';
+import { t, getLang, locale } from './i18n.js';
 import { getSettings } from './store.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -57,8 +57,21 @@ export function speak(text) {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = getLang() === 'es' ? 'es-US' : 'en-US';
+    u.lang = locale();
     u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  } catch { /* non-fatal */ }
+}
+
+/* explicit user tap → always speak, regardless of the voice-guidance setting */
+export function speakForce(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = locale();
+    u.rate = 0.92;
+    u.volume = 1;
     window.speechSynthesis.speak(u);
   } catch { /* non-fatal */ }
 }
