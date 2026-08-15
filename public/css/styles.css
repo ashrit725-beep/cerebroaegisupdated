@@ -335,7 +335,8 @@ h3{ font-size:1.05rem; font-weight:700; }
 .btn-danger{ background:linear-gradient(135deg,#EF4444,#B91C1C); color:#fff; box-shadow:var(--shadow-danger); }
 .btn-ok{ background:linear-gradient(135deg,#10B981,#047857); color:#fff; box-shadow:0 8px 24px rgba(4,120,87,.3); }
 .btn[disabled]{ opacity:.45; pointer-events:none; }
-.btn-row{ display:flex; gap:12px; margin-top:14px; }
+.btn-row{ display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; }
+.btn-row .btn{ flex:1 1 130px; min-width:0; }
 .btn-row .btn{ margin-top:0; }
 .btn + .btn{ margin-top:12px; }
 

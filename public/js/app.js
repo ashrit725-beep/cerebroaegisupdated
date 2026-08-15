@@ -10,6 +10,7 @@ import {
 import {
   watchConnectivity, onCapabilityChange, getCapabilities, interpretScreening,
   authMe, authLogout, getUser, diaryPull, diaryPush, getNetworkUrl,
+  reportScreeningDone, flushScreeningQueue,
 } from './api.js';
 import { getDiary, mergeDiary, getScreenings, addScreeningRecord } from './store.js';
 import { createFaceTest, prewarmFaceModel } from './face.js';
@@ -24,6 +25,7 @@ import {
   smsHref, getLastFix, render911Script,
 } from './emergency.js';
 import { renderDiary, openAddSheet, exportPdf, ensureJsPdf, openBpSheet, wireBpAi } from './tia.js';
+import { exportWalletCard } from './wallet.js';
 import { askStroke, preventCoach } from './api.js';
 import { getVitals, getTally, addTallyRecord } from './store.js';
 
@@ -38,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyI18n();
   syncLangUI();
   renderGreeting();
+  flushScreeningQueue(); // send any screenings counted while offline
   wireTabs();
   wireHome();
   wireScreening();
@@ -338,6 +341,7 @@ function startScreening() {
   Object.assign(session, {
     tlkw: null, tlkwAt: null, mode: 'self', practice: false, guest: false,
     face: null, arm: null, speech: null, balance: null, eyes: null,
+    counted: false,
   });
   $$('#whoSeg button').forEach((b) => b.classList.toggle('sel', b.dataset.who === 'self'));
   $('#swPractice').checked = false;
@@ -647,6 +651,10 @@ function startClockTick() {
 
 function renderResults() {
   const risk = composeRisk(session);
+  if (!session.counted && !session.practice) {
+    session.counted = true;
+    reportScreeningDone(); // anonymous global counter; fire-and-forget
+  }
   const card = $('#verdictCard');
   card.className = 'verdict ' + risk.level;
   $('#verdictIcon').setAttribute('href', risk.level === 'clear' ? '#i-shield-ok' : '#i-alert');
@@ -1061,6 +1069,7 @@ function wireEmergency() {
   $('#btnEmExit').addEventListener('click', () => closeEmergency());
   $('#btnMedId').addEventListener('click', openMedicalId);
   $('#btnBoardEm').addEventListener('click', () => openCommsBoard());
+  $('#btnWallet').addEventListener('click', () => exportWalletCard());
   $('#btnScriptSpeak').addEventListener('click', () => speakForce($('#emScriptText').textContent));
   $('#btnAlarm').addEventListener('click', () => {
     const on = toggleAlarm();
@@ -1088,8 +1097,10 @@ function openMedicalId() {
       ${line(t('medid.meds'), s.meds)}
       ${line(t('medid.allergy'), s.allergies)}
       <div class="mid-row"><span>${t('medid.contacts')}</span><b>${contacts}</b></div>
-      <button class="btn btn-primary mt16" id="midClose">${t('medid.close')}</button>
+      <button class="btn btn-ghost mt16" id="midWallet">${t('medid.wallet')}</button>
+      <button class="btn btn-primary mt8" id="midClose">${t('medid.close')}</button>
     </div>`);
+  m.root.querySelector('#midWallet').addEventListener('click', () => exportWalletCard());
   m.root.querySelector('#midClose').addEventListener('click', m.close);
 }
 

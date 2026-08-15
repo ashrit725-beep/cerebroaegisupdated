@@ -12,6 +12,7 @@ function syncLangLabel() {
 document.addEventListener('DOMContentLoaded', () => {
   applyI18n();
   syncLangLabel();
+  initLiveStat();
 
   document.getElementById('langBtn').addEventListener('click', () => {
     const next = getLang() === 'en' ? 'es' : 'en';
@@ -68,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(tick);
     }
   }, { threshold: 0.6 });
-  document.querySelectorAll('.stat-l b').forEach((b) => statIo.observe(b));
+  document.querySelectorAll('.stat-l b:not(#statLiveNum)').forEach((b) => statIo.observe(b));
 
   /* gentle pointer parallax on the hero phone (desktop, fine pointers only) */
   const phone = document.querySelector('.phone');
@@ -202,4 +203,23 @@ async function renderHeroQr() {
     box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     wrap.hidden = false;
   } catch { /* keep hidden */ }
+}
+
+/* ── Live anonymous screenings counter ──
+   Shows the real global count once it clears a small floor; the number is
+   never invented and never shown before it exists. */
+async function initLiveStat() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const res = await fetch('/api/stats', { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const { screenings } = await res.json();
+    if (Number.isInteger(screenings) && screenings >= 100) {
+      const el = document.getElementById('statLiveNum');
+      el.textContent = screenings.toLocaleString(getLang() === 'es' ? 'es-US' : 'en-US');
+      document.getElementById('statLive').hidden = false;
+    }
+  } catch { /* offline / server down — tile stays hidden */ }
 }

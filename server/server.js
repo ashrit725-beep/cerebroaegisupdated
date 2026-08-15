@@ -366,7 +366,8 @@ app.post('/api/bp-insights', async (req, res) => {
       JSON.stringify({
         lang: ['es', 'fr'].includes(lang) ? lang : 'en',
         readings: readings.slice(0, 60).map((r) => ({
-          date: new Date(r.ts).toISOString().slice(0, 10), sys: r.sys, dia: r.dia, pulse: r.pulse || null,
+          date: Number.isFinite(+new Date(r.ts)) ? new Date(r.ts).toISOString().slice(0, 10) : null,
+          sys: Number(r.sys) || null, dia: Number(r.dia) || null, pulse: Number(r.pulse) || null,
         })),
       }),
       400,
@@ -473,6 +474,47 @@ app.post('/api/prevent-coach', async (req, res) => {
     if (rev.reviews.length > 500) rev.reviews = rev.reviews.slice(-500);
     persistRev();
     res.status(201).json({ ok: true, pending: true });
+  });
+}
+
+/* ═══ Anonymous screenings counter ═══
+   A single global integer: how many screenings have been completed, ever.
+   Deliberately collects NOTHING else — no IDs, no results, no timestamps per
+   event, no IP stored on disk. The in-memory throttle map exists only to slow
+   abuse and is lost on restart. This is the app's one honest traction number. */
+{
+  const CNT_FILE = path.join(ROOT, 'data', 'stats.json');
+  let stats = { screenings: 0 };
+  try {
+    const loaded = JSON.parse(fs.readFileSync(CNT_FILE, 'utf8'));
+    if (Number.isInteger(loaded.screenings) && loaded.screenings >= 0) stats = loaded;
+  } catch { /* fresh */ }
+  const persistStats = () => {
+    try {
+      fs.mkdirSync(path.dirname(CNT_FILE), { recursive: true });
+      fs.writeFileSync(CNT_FILE + '.tmp', JSON.stringify(stats));
+      fs.renameSync(CNT_FILE + '.tmp', CNT_FILE);
+    } catch { /* non-critical */ }
+  };
+
+  const cntHits = new Map(); // ip → last-accepted ts (memory only, abuse brake)
+  app.post('/api/screening-done', (req, res) => {
+    const now = Date.now();
+    const key = req.ip || 'unknown';
+    if (now - (cntHits.get(key) || 0) < 20_000) {
+      return res.status(429).json({ error: 'Too fast.', screenings: stats.screenings });
+    }
+    cntHits.set(key, now);
+    if (cntHits.size > 5000) cntHits.clear();
+    /* count = queued offline screenings being flushed; clamped hard */
+    const n = Math.min(3, Math.max(1, Math.round(Number(req.body?.count)) || 1));
+    stats.screenings += n;
+    persistStats();
+    res.json({ ok: true, screenings: stats.screenings });
+  });
+
+  app.get('/api/stats', (_req, res) => {
+    res.json({ screenings: stats.screenings });
   });
 }
 

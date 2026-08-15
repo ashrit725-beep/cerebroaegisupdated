@@ -587,7 +587,8 @@ footer{
 /* ═══ v1.8.0 — real-screenshot hero + BE-FAST strip + 5-up gallery ═══ */
 
 /* real screenshot inside the device frame */
-.p-shot{ border-radius:42px; width:100%; height:auto; display:block; background:#F4F7FB; }
+.p-screenshot{ border-radius:42px; overflow:hidden; background:#F1F5FB; padding-top:34px; }
+.p-shot{ width:100%; height:auto; display:block; background:#F1F5FB; }
 .phone{ overflow:hidden; }
 
 /* BE-FAST letter strip */
@@ -797,3 +798,15 @@ section{ padding:104px 0; }
 @media (prefers-reduced-motion:no-preference){
   .phone{ animation:none; transform:rotateY(calc(-10deg + var(--px))) rotateX(calc(4deg + var(--py))) rotate(2deg); transition:transform .35s var(--ease); }
 }
+
+/* ── trust chips under the hero CTAs ── */
+.trust-row{ display:flex; flex-wrap:wrap; gap:8px 10px; margin:18px 0 6px; }
+.trust-chip{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:.78rem; font-weight:600; letter-spacing:.01em;
+  color:var(--ink-2, #C7D0E8); background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.09); border-radius:99px;
+  padding:6px 12px 6px 9px;
+}
+.trust-chip svg{ flex:none; color:#22D3EE; }
+@media(max-width:640px){ .trust-chip{ font-size:.72rem; padding:5px 10px 5px 8px; } }

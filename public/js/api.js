@@ -179,3 +179,37 @@ export async function tiaReport(payload) {
   }
   return res.json(); // { narrative_en, narrative_es, patterns:[] }
 }
+
+/* ── Anonymous screenings counter ──
+   One global number, nothing else. Never blocks the UI, never throws.
+   Offline screenings queue locally and flush on the next online boot. */
+const CNT_Q = 'ca.cnt.queue';
+const qGet = () => { try { return Number(localStorage.getItem(CNT_Q)) || 0; } catch { return 0; } };
+const qSet = (n) => { try { n > 0 ? localStorage.setItem(CNT_Q, String(Math.min(9, n))) : localStorage.removeItem(CNT_Q); } catch { /* private mode */ } };
+
+async function pingCounter(count) {
+  const res = await fetch('/api/screening-done', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ count }),
+  });
+  return res.ok; // 429 → server did not count; caller re-queues
+}
+
+export async function reportScreeningDone() {
+  const queued = Math.min(2, qGet());
+  try {
+    if (await pingCounter(1 + queued)) { if (queued) qSet(qGet() - queued); return; }
+    throw new Error('not counted');
+  } catch {
+    qSet(qGet() + 1); // count this one later instead
+  }
+}
+
+export async function flushScreeningQueue() {
+  const q = qGet();
+  if (!q || !navigator.onLine) return;
+  try {
+    if (await pingCounter(Math.min(3, q))) qSet(0);
+  } catch { /* stay queued */ }
+}

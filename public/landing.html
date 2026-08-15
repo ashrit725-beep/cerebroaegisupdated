@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090F">
-<meta name="description" content="CerebroAegis — free 2-minute stroke screening on any phone. Face symmetry AI, arm-drift sensors, speech analysis, one-touch 911 relay. Free, private, works offline. English & Español.">
+<meta name="description" content="CerebroAegis — free 2-minute stroke screening on any phone. Face symmetry AI, arm-drift sensors, speech analysis, one-touch 911 relay. Free, private, works offline. English, Español & Français.">
 <title>CerebroAegis — Free stroke screening for every community</title>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="stylesheet" href="css/landing.css">
@@ -51,7 +51,7 @@
   <div class="nav-in">
     <a class="nav-logo" href="/">
       <svg><use href="#i-logo"/></svg>
-      Cerebro<span class="g">Aegis</span>
+      <span class="wm">Cerebro<span class="g">Aegis</span></span>
     </a>
     <div class="nav-links">
       <a href="#features" data-i18n="ld.nav.features">Features</a>
@@ -72,17 +72,24 @@
     <div>
       <span class="hero-badge"><span class="dot"></span><span data-i18n="ld.badge">Free · Private · Works offline</span></span>
       <h1><span data-i18n="ld.h1.a">Spot a stroke in </span><span class="g hero-word"><span class="serif-it" data-i18n="ld.h1.b">minutes</span><svg class="squig" viewBox="0 0 120 14" aria-hidden="true"><path d="M3 9 C 20 3, 32 12, 48 7 S 78 3, 96 8 S 112 10, 117 6"/></svg></span><span data-i18n="ld.h1.c">, not hours.</span></h1>
-      <p class="sub" data-i18n="ld.sub">CerebroAegis turns any phone into a rapid F.A.S.T. stroke screener — face symmetry AI, motion-sensor arm tests, and speech analysis, with a one-touch 911 relay. Built for communities the healthcare system misses.</p>
+      <p class="sub" data-i18n="ld.sub">The full BE-FAST protocol on any phone: balance, eyes, face, arms and speech — each a real sensor test — plus a live symptom clock. If danger shows up, 911 and your family are one tap away.</p>
       <div class="hero-ctas">
         <a class="btn-xl btn-grad" href="/app"><span data-i18n="ld.cta.open">Open the App</span><svg><use href="#i-arrow"/></svg></a>
         <a class="btn-xl btn-line" href="/auth?mode=signup" data-i18n="ld.cta.signup">Create free account</a>
       </div>
-      <p class="hero-note" data-i18n="ld.cta.note">No account needed to screen · English & Español · No downloads</p>
+      <p class="hero-note" data-i18n="ld.cta.note">No account needed · English, Español & Français · Setting it up for a parent? The 5-minute family setup is inside.</p>
+      <div class="trust-row rv" aria-label="Quality and trust">
+        <span class="trust-chip"><svg width="14" height="14"><use href="#i-shield-ok"/></svg><span data-i18n="ld.tr.1">Wording checked against ASA &amp; AHA guidance</span></span>
+        <span class="trust-chip"><svg width="14" height="14"><use href="#i-shield-ok"/></svg><span data-i18n="ld.tr.2">WCAG AA — zero accessibility violations</span></span>
+        <span class="trust-chip"><svg width="14" height="14"><use href="#i-shield-ok"/></svg><span data-i18n="ld.tr.3">Open source, MIT license</span></span>
+        <span class="trust-chip"><svg width="14" height="14"><use href="#i-shield-ok"/></svg><span data-i18n="ld.tr.4">Screens with zero internet</span></span>
+      </div>
       <div class="stats">
         <div class="stat-l"><b>1.9M</b><span data-i18n="ld.stat1">neurons lost per untreated minute</span></div>
         <div class="stat-l"><b>5</b><span data-i18n="ld.stat2">sensor tests in one BE-FAST screen</span></div>
-        <div class="stat-l"><b>$0</b><span data-i18n="ld.stat3">cost — free forever</span></div>
-        <div class="stat-l"><b>2</b><span data-i18n="ld.stat4">languages, built in</span></div>
+        <div class="stat-l"><b>$0</b><span data-i18n="ld.stat3">cost to screen yourself</span></div>
+        <div class="stat-l"><b>3</b><span data-i18n="ld.stat4">languages, built in</span></div>
+        <div class="stat-l" id="statLive" hidden><b id="statLiveNum">0</b><span data-i18n="ld.stat5">screenings completed</span></div>
       </div>
     </div>
     <div class="phone-wrap">
@@ -90,8 +97,10 @@
       <div class="phone">
         <div class="p-btn"></div>
         <div class="p-island"></div>
-        <img class="p-shot" src="assets/screen-home.webp" width="440" height="954" fetchpriority="high"
-             alt="CerebroAegis home screen: Start Stroke Screening, emergency button, family readiness ring">
+        <div class="p-screenshot">
+          <img class="p-shot" src="assets/screen-home.webp" width="440" height="954" fetchpriority="high"
+               alt="CerebroAegis home screen: Start the 2-minute check, emergency button, family readiness ring">
+        </div>
       </div>
       <div class="hero-qr" id="heroQr" hidden>
         <div class="hero-qr-box" id="heroQrBox" aria-hidden="true"></div>
@@ -106,12 +115,12 @@
   <!-- ═══ TICKER ═══ -->
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span data-i18n="ld.mq.1">Free forever</span><i>✦</i>
+      <span data-i18n="ld.mq.1">Free for everyone</span><i>✦</i>
       <span data-i18n="ld.mq.2">Works with zero bars</span><i>✦</i>
       <span data-i18n="ld.mq.3">English · Español · Français</span><i>✦</i>
       <span data-i18n="ld.mq.4">Full BE-FAST protocol</span><i>✦</i>
       <span data-i18n="ld.mq.5">No ads. No tracking. Ever.</span><i>✦</i>
-      <span data-i18n="ld.mq.1">Free forever</span><i>✦</i>
+      <span data-i18n="ld.mq.1">Free for everyone</span><i>✦</i>
       <span data-i18n="ld.mq.2">Works with zero bars</span><i>✦</i>
       <span data-i18n="ld.mq.3">English · Español · Français</span><i>✦</i>
       <span data-i18n="ld.mq.4">Full BE-FAST protocol</span><i>✦</i>
@@ -350,7 +359,7 @@
   <section id="mission">
     <div class="sec-head rv">
       <span class="kicker" data-i18n="ld.mi.k">Our mission</span>
-      <h2 data-i18n-html="ld.mi.t">Built by students. Free for everyone. <em>Forever.</em></h2>
+      <h2 data-i18n-html="ld.mi.t">Built by students. <em>Free for everyone.</em></h2>
     </div>
     <div class="founders">
       <div class="founder rv">

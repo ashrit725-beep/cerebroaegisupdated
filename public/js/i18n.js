@@ -77,8 +77,8 @@ const STRINGS = {
   'face.obs.q':        ['Ask them to smile & show teeth. Does one side of the face droop or not move?',
                         'Pídale que sonría y muestre los dientes. ¿Un lado de la cara se cae o no se mueve?'],
   'face.err.cam':      ['Camera unavailable. Use observer mode below.', 'Cámara no disponible. Use el modo observador abajo.'],
-  'face.err.model':    ['Face model not loaded yet — connect to the internet once to download it (~4 MB), then it works offline forever.',
-                        'El modelo facial aún no está descargado — conéctese a internet una vez para bajarlo (~4 MB) y luego funcionará sin conexión para siempre.'],
+  'face.err.model':    ['Face model not loaded yet — connect to the internet once to download it (~4 MB), then it works offline.',
+                        'El modelo facial aún no está descargado — conéctese a internet una vez para bajarlo (~4 MB) y luego funcionará sin conexión.'],
 
   /* arm test */
   'arm.intro.title':   ['Arm drift test', 'Prueba de caída del brazo'],
@@ -244,8 +244,8 @@ const STRINGS = {
   'set.contact.removed':['Contact removed', 'Contacto eliminado'],
   'set.contact.invalid':['Enter a name and a valid phone number', 'Ingrese un nombre y un teléfono válido'],
   'set.about':         ['About CerebroAegis', 'Acerca de CerebroAegis'],
-  'set.about.s':       ['Free forever, built by Ashrit Talluri, Aditya Mirchandani & Angad Singh. Not a medical device — a bridge to real care. Questions: 770-649-3107.',
-                        'Gratis para siempre, creado por Ashrit Talluri, Aditya Mirchandani y Angad Singh. No es un dispositivo médico — es un puente hacia la atención real. Preguntas: 770-649-3107.'],
+  'set.about.s':       ['Free to use, built by Ashrit Talluri, Aditya Mirchandani & Angad Singh. Not a medical device — a bridge to real care. Questions: 770-649-3107.',
+                        'Gratis, creado por Ashrit Talluri, Aditya Mirchandani y Angad Singh. No es un dispositivo médico — es un puente hacia la atención real. Preguntas: 770-649-3107.'],
   'set.saved':         ['Saved', 'Guardado'],
 
   /* emergency */
@@ -309,6 +309,7 @@ const STRINGS = {
   'medid.allergy':     ['Allergies', 'Alergias'],
   'medid.contacts':    ['Emergency contacts', 'Contactos de emergencia'],
   'medid.close':       ['Close', 'Cerrar'],
+  'medid.wallet':      ['Print wallet card', 'Imprimir tarjeta de billetera'],
 
   /* diary trend */
   'diary.trend':       ['Episodes · last 8 weeks', 'Episodios · últimas 8 semanas'],
@@ -331,8 +332,13 @@ const STRINGS = {
                         'Sin cuenta · English, Español y Français · ¿Lo prepara para su padre o madre? Adentro hay una guía familiar de 5 minutos.'],
   'ld.stat1':          ['neurons lost per untreated minute', 'neuronas perdidas por minuto sin tratar'],
   'ld.stat2':          ['sensor tests in one BE-FAST screen', 'pruebas con sensores en una evaluación BE-FAST'],
-  'ld.stat3':          ['cost — free forever', 'costo — gratis para siempre'],
+  'ld.stat3':          ['cost to screen yourself', 'costo para evaluarse'],
   'ld.stat4':          ['languages, built in', 'idiomas incluidos'],
+  'ld.stat5':          ['screenings completed', 'evaluaciones completadas'],
+  'ld.tr.1':           ['Wording checked against ASA & AHA guidance', 'Texto verificado con guías de la ASA y la AHA'],
+  'ld.tr.2':           ['WCAG AA — zero accessibility violations', 'WCAG AA — cero fallas de accesibilidad'],
+  'ld.tr.3':           ['Open source, MIT license', 'Código abierto, licencia MIT'],
+  'ld.tr.4':           ['Screens with zero internet', 'Evalúa sin nada de internet'],
   'ld.feat.k':         ['The screener', 'El evaluador'],
   'ld.feat.t':         ['Hospital-inspired checks, <em>phone-sized</em>', 'Pruebas de hospital, <em>en su bolsillo</em>'],
   'ld.feat.p':         ['The full F.A.S.T. protocol — Face, Arms, Speech, Time — reimagined with the sensors already in your pocket.',
@@ -391,7 +397,7 @@ const STRINGS = {
                         'No espere por ninguna app — llame al 911 primero. Luego CerebroAegis puede enviar su ubicación GPS y su perfil a su familia con un toque.'],
   'ld.band.cta':       ['Open emergency screener', 'Abrir evaluador de emergencia'],
   'ld.mi.k':           ['Our mission', 'Nuestra misión'],
-  'ld.mi.t':           ['Built by students. Free for everyone. <em>Forever.</em>', 'Creado por estudiantes. Gratis para todos. <em>Para siempre.</em>'],
+  'ld.mi.t':           ['Built by students. <em>Free for everyone.</em>', 'Creado por estudiantes. <em>Gratis para todos.</em>'],
   'ld.founder':        ['Co-founder', 'Cofundador'],
   'ld.mission':        ['"Every minute a stroke goes untreated, 1.9 million neurons die. We built CerebroAegis so that a zip code — or a language, or a paycheck — never decides who survives one." — Ashrit, Aditya & Angad · 770-649-3107',
                         '"Cada minuto que un derrame no se trata, mueren 1.9 millones de neuronas. Creamos CerebroAegis para que un código postal — o un idioma, o un salario — nunca decida quién sobrevive." — Ashrit, Aditya y Angad · 770-649-3107'],
@@ -479,7 +485,7 @@ const STRINGS = {
   'inst.ios':          ['On iPhone: tap Share, then "Add to Home Screen."', 'En iPhone: toque Compartir y luego "Agregar a inicio".'],
 
   /* landing: ticker + roadmap */
-  'ld.mq.1':           ['Free forever', 'Gratis para siempre'],
+  'ld.mq.1':           ['Free for everyone', 'Gratis para todos'],
   'ld.mq.2':           ['Works with zero bars', 'Funciona sin señal'],
   'ld.mq.3':           ['English · Español · Français', 'English · Español · Français'],
   'ld.mq.4':           ['Full BE-FAST protocol', 'Protocolo BE-FAST completo'],
@@ -523,14 +529,14 @@ const STRINGS = {
   'ld.faq.a2':         ['Yes. The full screener — including the on-device face model — installs to your phone and runs with zero bars. Online AI features simply switch on when a connection exists.',
                         'Sí. El evaluador completo — incluido el modelo facial — se instala en su teléfono y funciona sin señal. Las funciones de IA en línea se activan solo cuando hay conexión.'],
   'ld.faq.q3':         ['Where does my health data go?', '¿A dónde van mis datos de salud?'],
-  'ld.faq.a3':         ['Nowhere, unless you choose. Screenings and your TIA diary live on your device. An optional free account backs up only your diary. No ads, no tracking, no selling data — ever.',
-                        'A ningún lado, salvo que usted decida. Las evaluaciones y su diario viven en su dispositivo. Una cuenta gratuita opcional respalda solo su diario. Sin anuncios, sin rastreo, sin venta de datos — nunca.'],
+  'ld.faq.a3':         ['Nowhere, unless you choose. Screenings and your TIA diary live on your device. An optional free account backs up only your diary. No ads, no tracking, no selling data — ever. The one thing we count is a single anonymous number: how many screenings have been completed worldwide. Nothing about you or your results is in it.',
+                        'A ningún lado, salvo que usted decida. Las evaluaciones y su diario viven en su dispositivo. Una cuenta gratuita opcional respalda solo su diario. Sin anuncios, sin rastreo, sin venta de datos — nunca. Lo único que contamos es un número anónimo: cuántas evaluaciones se han completado en el mundo. No incluye nada sobre usted ni sus resultados.'],
   'ld.faq.q4':         ['Who is this for?', '¿Para quién es?'],
   'ld.faq.a4':         ['Anyone — but especially communities far from stroke centers: rural families, elderly people living alone, caregivers, and Spanish-speaking households. Big buttons, voice guidance, two languages.',
                         'Para todos — pero especialmente comunidades lejos de centros de derrames: familias rurales, personas mayores que viven solas, cuidadores y hogares hispanohablantes. Botones grandes, guía por voz, dos idiomas.'],
   'ld.faq.q5':         ['What does it cost?', '¿Cuánto cuesta?'],
-  'ld.faq.a5':         ['Nothing, forever. CerebroAegis is a nonprofit project by three students who believe your zip code shouldn\'t decide whether you survive a stroke.',
-                        'Nada, para siempre. CerebroAegis es un proyecto sin fines de lucro de tres estudiantes que creen que su código postal no debe decidir si sobrevive a un derrame.'],
+  'ld.faq.a5':         ['Nothing. CerebroAegis is a nonprofit project by three students who believe your zip code shouldn\'t decide whether you survive a stroke.',
+                        'Nada. CerebroAegis es un proyecto sin fines de lucro de tres estudiantes que creen que su código postal no debe decidir si sobrevive a un derrame.'],
   'ld.faq.q6':         ['Why BE-FAST instead of FAST?', '¿Por qué BE-FAST y no FAST?'],
   'ld.faq.a6':         ['FAST covers Face, Arms, Speech, Time — but strokes in the back of the brain often start with sudden Balance loss or Eye/vision changes instead. BE-FAST adds those two letters. CerebroAegis gives each one a real sensor test: an accelerometer sway check and an on-screen visual-field check.',
                         'FAST cubre cara, brazos, habla y tiempo — pero los derrames en la parte posterior del cerebro suelen empezar con pérdida súbita de equilibrio o cambios de visión. BE-FAST agrega esas dos letras. CerebroAegis les da a cada una una prueba real: balanceo por acelerómetro y campo visual en pantalla.'],
@@ -612,7 +618,7 @@ const STRINGS = {
   /* auth page */
   'au.brand.t.a':      ['Your diary, ', 'Su diario, '],
   'au.brand.t.b':      ['backed up.', 'respaldado.'],
-  'au.brand.t.c':      [' Your screening, always free.', ' Su evaluación, siempre gratis.'],
+  'au.brand.t.c':      [' Your screening, free for everyone.', ' Su evaluación, gratis para todos.'],
   'au.brand.p':        ['A free account keeps your TIA episode history safe if you lose your phone — and nothing else. No spam, no data selling, ever.',
                         'Una cuenta gratuita protege su historial de episodios de AIT si pierde su teléfono — y nada más. Sin spam ni venta de datos, nunca.'],
   'au.point1':         ['TIA diary securely backed up', 'Diario de AIT respaldado con seguridad'],
@@ -623,8 +629,8 @@ const STRINGS = {
   'au.t.in':           ['Welcome back', 'Bienvenido de nuevo'],
   'au.t.up':           ['Create your free account', 'Cree su cuenta gratuita'],
   'au.s.in':           ['Sign in to sync your TIA diary.', 'Inicie sesión para sincronizar su diario de AIT.'],
-  'au.s.up':           ['One minute, free forever. Only used to back up your diary.',
-                        'Un minuto, gratis para siempre. Solo para respaldar su diario.'],
+  'au.s.up':           ['One minute, completely free. Only used to back up your diary.',
+                        'Un minuto, totalmente gratis. Solo para respaldar su diario.'],
   'au.name':           ['Full name', 'Nombre completo'],
   'au.name.ph':        ['Maria Lopez', 'María López'],
   'au.email':          ['Email', 'Correo electrónico'],
@@ -683,7 +689,7 @@ const STRINGS = {
   'ob.2.t':            ['Built to be trusted', 'Hecho para ganar su confianza'],
   'ob.2.a':            ['Works with no internet — even in dead zones', 'Funciona sin internet — incluso sin señal'],
   'ob.2.b':            ['Your health data stays on this device', 'Sus datos de salud se quedan en este dispositivo'],
-  'ob.2.c':            ['Free forever. No ads, ever.', 'Gratis para siempre. Sin anuncios, nunca.'],
+  'ob.2.c':            ['Free to use. No ads, ever.', 'Gratis. Sin anuncios, nunca.'],
   'ob.next':           ['Next', 'Siguiente'],
 
   /* practice mode */
@@ -759,6 +765,9 @@ const STRINGS = {
 
   /* emergency additions */
   'em.board':          ['Tap-to-speak', 'Tocar y hablar'],
+  'em.wallet':         ['Wallet card', 'Tarjeta de billetera'],
+  'wallet.working':    ['Building your wallet card…', 'Creando su tarjeta…'],
+  'wallet.done':       ['Wallet card downloaded — print it and cut it out.', 'Tarjeta descargada — imprímala y recórtela.'],
   'em.er':             ['Nearest emergency room (map)', 'Sala de emergencias más cercana (mapa)'],
   'em.er.s':           ['For planning only — an ambulance is faster and starts treatment on the way.',
                         'Solo como referencia — la ambulancia es más rápida e inicia el tratamiento en el camino.'],
